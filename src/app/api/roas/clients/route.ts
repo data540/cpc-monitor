@@ -22,6 +22,7 @@ export async function GET() {
     clients: clients.map(c => ({
       id: c.id, name: c.name,
       accounts: visibleAccounts(c.accounts, auth).length, totalAccounts: c.accounts.length,
+      accountIds: visibleAccounts(c.accounts, auth).map(a => a.customerId),
       activeVersion: c.versions[0] ?? null,
     })),
   })

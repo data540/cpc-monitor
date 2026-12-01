@@ -5,6 +5,8 @@ import { useAccountContext } from '@/contexts/AccountContext'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { CampaignMetrics } from '@/types'
 import { runOverviewRules } from '@/lib/cpa/rules'
+import { runRoasRules } from '@/lib/roas/rules'
+import type { ClientSummary, RoasAnalysis } from '@/lib/roas/types'
 import { isCpaStrategy } from '@/lib/cpa/metrics'
 import type { CpaOverview } from '@/lib/cpa/types'
 
@@ -141,6 +143,7 @@ export function AlertsClient({ user }: Props) {
   const [filter, setFilter] = useState<AlertLevel | 'all'>('all')
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [cpaAlerts, setCpaAlerts] = useState<Alert[]>([])
+  const [roasAlerts, setRoasAlerts] = useState<Alert[]>([])
 
   const load = useCallback(async (cids: string[]) => {
     const valid = cids.filter(isValidCustomerId)
@@ -168,16 +171,31 @@ export function AlertsClient({ user }: Props) {
           campaign: a.campaign, value: a.value, account: o.name, timestamp: now,
         }))))
       setLastUpdate(new Date())
+
+      // Alertas de ROAS (ROAS Analysis): clientes con objetivos y alguna cuenta seleccionada, a 30 días
+      fetch('/api/roas/clients').then(r => (r.ok ? r.json() : { clients: [] }))
+        .then(async ({ clients }: { clients: ClientSummary[] }) => {
+          const sel = new Set(valid.map(normalizeCustomerId))
+          const mine = clients.filter(c => c.activeVersion && c.accountIds.some(id => sel.has(id)))
+          const res = await Promise.all(mine.map(c => fetch(`/api/roas/clients/${c.id}/analysis?days=30`)
+            .then(r => (r.ok ? r.json() as Promise<RoasAnalysis> : null)).catch(() => null)
+            .then(a => ({ c, a }))))
+          const t = new Date()
+          setRoasAlerts(res.flatMap(({ c, a }) => (a ? runRoasRules(a).map(x => ({
+            id: `roas-${c.id}-${x.id}`, level: x.level, title: `ROAS · ${x.title}`, description: x.description,
+            campaign: x.campaign, value: x.value, account: c.name, timestamp: t,
+          })) : [])))
+        }).catch(() => setRoasAlerts([]))
     } catch { }
     setLoading(false)
   }, [])
 
   useEffect(() => {
     if (selectedIds.length > 0) load(selectedIds)
-    else { setCampaigns([]); setCpaAlerts([]) }
+    else { setCampaigns([]); setCpaAlerts([]); setRoasAlerts([]) }
   }, [selectedIds, load])
 
-  const allAlerts = [...generateAlerts(campaigns), ...cpaAlerts].filter(a => !dismissed.has(a.id))
+  const allAlerts = [...generateAlerts(campaigns), ...cpaAlerts, ...roasAlerts].filter(a => !dismissed.has(a.id))
   const filtered = filter === 'all' ? allAlerts : allAlerts.filter(a => a.level === filter)
 
   const criticalCount = allAlerts.filter(a => a.level === 'critical').length

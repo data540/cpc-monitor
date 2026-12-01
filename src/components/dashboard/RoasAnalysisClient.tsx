@@ -3,7 +3,7 @@
 // ── ROAS Analysis ──
 // ROAS real de Google Ads frente a los objetivos del cliente (Excel formato Air Europa),
 // a 7, 14, 30 y 60 días, por tipo de campaña, mercado y campaña.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAccountContext } from '@/contexts/AccountContext'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import type { ClientDetail, ClientSummary, RoasAnalysis } from '@/lib/roas/types'
@@ -11,14 +11,16 @@ import { MultiSelect } from './cpa/MultiSelect'
 import { ConfigPanel } from './roas/ConfigPanel'
 import { TargetsView } from './roas/TargetsView'
 import { CampaignsTab, SummaryTab, TypesMarketsTab } from './roas/AnalysisViews'
+import { AlertsTab, PathTab, alertsOf } from './roas/PathTab'
 import { Card, Empty, Seg, api } from './roas/ui'
 
-type Tab = 'resumen' | 'tipos' | 'campanas' | 'objetivos' | 'config'
+type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'objetivos' | 'config'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'resumen', label: 'Resumen' }, { id: 'tipos', label: 'Tipos y mercados' }, { id: 'campanas', label: 'Campañas' },
+  { id: 'camino', label: 'Camino al objetivo' }, { id: 'alertas', label: 'Alertas' },
   { id: 'objetivos', label: 'Objetivos' }, { id: 'config', label: 'Configuración' },
 ]
-const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas']
+const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas']
 const PERIODS = [7, 14, 30, 60] as const
 type Period = typeof PERIODS[number]
 const CLIENT_KEY = 'roas_client'
@@ -83,6 +85,7 @@ export function RoasAnalysisClient() {
   const versionId = client?.targets?.version.id ?? ''
   const anKey = `${clientId}:${versionId}:${days}:${[...accFilter].sort().join(',')}`
   const current = analysis[anKey]
+  const alerts = useMemo(() => (current ? alertsOf(current) : []), [current])
 
   const loadAnalysis = useCallback(async (force = false) => {
     if (!clientId || !versionId) return
@@ -155,7 +158,7 @@ export function RoasAnalysisClient() {
           {TABS.map(t => (
             <button key={t.id} onClick={() => goTab(t.id)}
               className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan-DEFAULT text-cyan-DEFAULT font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
-              {t.label}
+              {t.label}{t.id === 'alertas' && alerts.length ? ` (${alerts.length})` : ''}
             </button>
           ))}
         </div>
@@ -182,6 +185,8 @@ export function RoasAnalysisClient() {
               {tab === 'resumen' && <SummaryTab a={current} />}
               {tab === 'tipos' && <TypesMarketsTab a={current} />}
               {tab === 'campanas' && <CampaignsTab a={current} />}
+              {tab === 'camino' && <PathTab a={current} />}
+              {tab === 'alertas' && <AlertsTab alerts={alerts} />}
             </>
           )
         )}
