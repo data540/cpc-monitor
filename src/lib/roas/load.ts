@@ -1,0 +1,71 @@
+// ── Carga del análisis de ROAS (Google Ads + objetivos), con caché de 10 min ──
+// Compartida por /analysis, /ai y /report. Solo servidor.
+import { loadFx } from '@/lib/fx'
+import { cached } from '@/lib/cpa/route-helpers'
+import { prisma } from '@/lib/prisma'
+import { collectAccount } from './collect'
+import { analyze, computeWindows, type AccountDataInput } from './analysis'
+import { HttpError } from './schemas'
+import { settingsOf, visibleAccounts, type RoasAuth } from './server'
+import type { Market, RoasAnalysis, TargetType } from './types'
+
+const CONCURRENCY = 6
+export const PERIODS = [7, 14, 30, 60] as const
+export type RoasPeriod = typeof PERIODS[number]
+
+async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
+  let i = 0
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) await fn(items[i++])
+  }))
+}
+
+type ClientWithAccounts = { id: string; name: string; settings: unknown; accounts: { customerId: string; name: string; currency: string; market: string }[] }
+
+export async function loadRoasAnalysis(
+  auth: RoasAuth, client: ClientWithAccounts, days: RoasPeriod, accountFilter: string[] | undefined, force: boolean,
+): Promise<RoasAnalysis> {
+  const developerToken = process.env.GOOGLE_ADS_DEVELOPER_TOKEN
+  if (!developerToken) throw new HttpError(500, 'Missing GOOGLE_ADS_DEVELOPER_TOKEN')
+
+  const version = await prisma.targetVersion.findFirst({ where: { clientId: client.id, active: true }, include: { monthly: true, markets: true } })
+  if (!version) throw new HttpError(409, 'Este cliente no tiene objetivos. Importa el Excel en Configuración.')
+
+  const mine = visibleAccounts(client.accounts, auth)
+  const selected = accountFilter?.length ? mine.filter(a => accountFilter.includes(a.customerId)) : mine
+  if (!selected.length) throw new HttpError(403, 'No tienes acceso a ninguna cuenta de este cliente')
+  const partial = selected.length < client.accounts.length
+
+  const key = `${auth.userId}:roas:${client.id}:${version.id}:${days}:${selected.map(a => a.customerId).sort().join(',')}`
+  return cached(key, force, async () => {
+    const windows = computeWindows(days)
+    const loginOf = new Map(auth.accessible.map(a => [a.id, a]))
+    const earliest = [windows.ly.start, windows.ytd.start, windows.weeks.start, windows.prev.start].sort()[0]
+    const fx = await loadFx(selected.map(a => a.currency), earliest, windows.cur.end)
+
+    const data: Record<string, AccountDataInput | { error: string }> = {}
+    await pool(selected, CONCURRENCY, async a => {
+      const acc = loginOf.get(a.customerId)
+      if (!acc) { data[a.customerId] = { error: 'sin acceso' }; return }
+      try {
+        data[a.customerId] = await collectAccount({
+          accessToken: auth.accessToken, developerToken, customerId: a.customerId,
+          loginCustomerId: acc.loginCustomerId, accountName: a.name, currency: a.currency,
+        }, windows)
+      } catch (e: any) {
+        data[a.customerId] = { error: e?.message ?? 'error de Google Ads' }
+      }
+    })
+
+    return analyze({
+      days, windows,
+      accounts: selected.map(a => ({ customerId: a.customerId, name: a.name, currency: a.currency, market: a.market as Market })),
+      data,
+      plan: version.monthly.map(m => ({ ...m, type: m.type as TargetType })),
+      markets: version.markets.map(m => ({ ...m, market: m.market as Market })),
+      settings: settingsOf(client.settings),
+      fx: fx.avg, partial,
+      warnings: fx.missing.length ? [`Sin tipo de cambio BCE para ${fx.missing.join(', ')}`] : [],
+    })
+  })
+}
