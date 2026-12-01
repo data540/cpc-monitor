@@ -66,7 +66,7 @@ function describeAdsError(body: string): string {
 
 // Ejecuta una consulta GAQL (con paginación). Si falla y hay `fallback`, reintenta con esa
 // consulta alternativa; solo se marca como no disponible si fallan las dos.
-function makeGaql(ctx: CollectCtx, unavailable: string[]) {
+export function makeGaql(ctx: CollectCtx, unavailable: string[]) {
   async function run(label: string, query: string): Promise<{ ok: boolean; rows: any[] }> {
     const rows: any[] = []
     let pageToken: string | undefined

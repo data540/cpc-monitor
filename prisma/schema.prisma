@@ -107,3 +107,111 @@ model CpcConfig {
 
   @@unique([userId, campaignName])
 }
+
+// ── ROAS Analysis ────────────────────────────────────────────
+// Cliente: agrupa cuentas de Google Ads con objetivos comunes
+model Client {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  settings  Json     // reglas de tipo de campaña, país → mercado, umbrales del semáforo
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts  ClientAccount[]
+  versions  TargetVersion[]
+  snapshots RoasSnapshot[]
+}
+
+model ClientAccount {
+  id         String @id @default(cuid())
+  clientId   String
+  customerId String @unique // 10 dígitos; una cuenta pertenece a un solo cliente
+  name       String
+  country    String // código del nombre de la cuenta (ES, AR, EN…)
+  market     String // ES | EU | AM
+  currency   String
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+}
+
+// Cada subida del Excel de objetivos; solo una activa por cliente
+model TargetVersion {
+  id         String   @id @default(cuid())
+  clientId   String
+  fileName   String
+  importer   String   // formato del Excel (p. ej. "air-europa")
+  uploadedBy String?
+  uploadedAt DateTime @default(now())
+  active     Boolean  @default(false)
+  warnings   Json     // avisos de validación del import
+
+  client   Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  monthly  TargetMonthly[]
+  markets  TargetMarket[]
+  channels TargetChannel[]
+
+  @@index([clientId, active])
+}
+
+// Plan (o real) mensual por tipo de campaña de Google Ads
+model TargetMonthly {
+  id          String  @id @default(cuid())
+  versionId   String
+  year        Int
+  month       Int     // 1-12
+  type        String  // MARCA | GENERICAS | DEMAND_GEN | TOTAL
+  investment  Float
+  conversions Float?
+  convValue   Float
+  clicks      Float?
+  isActual    Boolean // true = dato real (años pasados), false = plan
+
+  version TargetVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, year, month, type])
+}
+
+// ROAS objetivo (o real) anual por mercado
+model TargetMarket {
+  id        String  @id @default(cuid())
+  versionId String
+  year      Int
+  market    String  // ES | EU | AM
+  roas      Float
+  isActual  Boolean
+
+  version TargetVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, year, market])
+}
+
+// Objetivos anuales de otros canales (Meta, Bing) para la fase 2
+model TargetChannel {
+  id         String @id @default(cuid())
+  versionId  String
+  year       Int
+  channel    String // META | BING
+  investment Float
+  roas       Float
+  convValue  Float
+
+  version TargetVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, year, channel])
+}
+
+// Foto semanal del ROAS frente a objetivo (historial)
+model RoasSnapshot {
+  id        String   @id @default(cuid())
+  clientId  String
+  weekStart DateTime // lunes de la semana analizada
+  data      Json
+  createdAt DateTime @default(now())
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, weekStart])
+}
