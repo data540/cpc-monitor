@@ -214,19 +214,19 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
   const typeTarget14 = (t: TargetType) => planRoas(plan(t, wide.start, wide.end))
   if (typeTarget('TOTAL') === null) warnings.push(`No hay plan mensual para ${w.cur.start} → ${w.cur.end}: importa los objetivos de ${year}.`)
 
-  const group = (key: string, label: string, a: Agg, target: number | null, target14: number | null, planF: FactorSet | null): GroupPerf => {
+  const group = (key: string, label: string, a: Agg, target: number | null, target14: number | null, planF: FactorSet | null, planCost: number | null = null): GroupPerf => {
     const roas = roasOf(a.cur)
     const pct = roas !== null && target ? roas / target : null
     const light = confirm7(lightOf(pct, s), days, roasOf(addM(a.cur, a.prev)), target14, s)
     return {
       key, label, campaigns: a.n, cur: a.cur, prev: a.prev, ly: a.ly,
-      roas, roasPrev: roasOf(a.prev), roasLy: roasOf(a.ly), target, pct, light,
+      roas, roasPrev: roasOf(a.prev), roasLy: roasOf(a.ly), target, pct, light, planCost,
       factors: factorsFor(a.cur, a.prev, planF, target),
     }
   }
 
-  const totalPerf = group('TOTAL', 'Total', total, typeTarget('TOTAL'), typeTarget14('TOTAL'), planFactors(plan('TOTAL', w.cur.start, w.cur.end)))
-  const typePerf = CAMPAIGN_TYPES.map(t => group(t, TYPE_LABEL[t], byType.get(t)!, typeTarget(t), typeTarget14(t), planFactors(plan(t, w.cur.start, w.cur.end))))
+  const totalPerf = group('TOTAL', 'Total', total, typeTarget('TOTAL'), typeTarget14('TOTAL'), planFactors(plan('TOTAL', w.cur.start, w.cur.end)), plan('TOTAL', w.cur.start, w.cur.end)?.inv ?? null)
+  const typePerf = CAMPAIGN_TYPES.map(t => group(t, TYPE_LABEL[t], byType.get(t)!, typeTarget(t), typeTarget14(t), planFactors(plan(t, w.cur.start, w.cur.end)), plan(t, w.cur.start, w.cur.end)?.inv ?? null))
   const marketPerf = MARKETS.map(m => {
     const t = marketTarget(input.markets, m, year)
     return group(m, MARKET_LABEL[m], byMarket.get(m)!, t, t, null)
@@ -254,7 +254,7 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
     const restInv = full && toDate ? full.inv - toDate.inv : 0
     const requiredRest = !input.partial && full && restInv > 0 ? (full.value - a.value) / restInv : null
     const pct = roas !== null && targetToDate ? roas / targetToDate : null
-    return { type: t, cost: a.cost, value: a.value, roas, targetToDate, annualTarget: planRoas(full), requiredRest, pct, light: lightOf(pct, s) }
+    return { type: t, cost: a.cost, value: a.value, roas, targetToDate, planCostToDate: toDate?.inv ?? null, annualTarget: planRoas(full), requiredRest, pct, light: lightOf(pct, s) }
   })
   if (input.partial) warnings.push('Alcance parcial (no todas las cuentas del cliente): no se calcula el ROAS necesario para el resto del año.')
 

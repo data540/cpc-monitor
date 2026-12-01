@@ -79,7 +79,7 @@ export function annualByType(monthly: Pick<ImportedMonthly, 'year' | 'type' | 'i
 
 // ── Respuestas de la API (/api/roas/*) ──
 export interface ClientSummary {
-  id: string; name: string; accounts: number; totalAccounts: number
+  id: string; name: string; accounts: number; totalAccounts: number; accountIds: string[]
   activeVersion: { id: string; fileName: string; uploadedAt: string } | null
 }
 export interface ClientAccountView { customerId: string; name: string; country: string; market: Market; currency: string }
@@ -126,6 +126,7 @@ export interface GroupPerf {
   cur: RMetrics; prev: RMetrics; ly: RMetrics
   roas: number | null; roasPrev: number | null; roasLy: number | null
   target: number | null; pct: number | null; light: Light
+  planCost: number | null       // inversión del plan en la ventana (solo tipos y total)
   factors: Factors
 }
 
@@ -145,6 +146,7 @@ export interface YtdPerf {
   type: TargetType
   cost: number; value: number; roas: number | null          // real, EUR
   targetToDate: number | null                               // objetivo prorrateado 1 ene → ayer
+  planCostToDate: number | null                             // inversión del plan 1 ene → ayer
   annualTarget: number | null                               // objetivo del año completo
   requiredRest: number | null                               // ROAS necesario el resto del año (null si el alcance es parcial)
   pct: number | null; light: Light
