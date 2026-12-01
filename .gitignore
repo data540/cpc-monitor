@@ -9,3 +9,7 @@ prisma/migrations/
 .vercel
 .env*.local
 tsconfig.tsbuildinfo
+
+# Notas y planes internos (contienen datos de clientes; no publicar)
+brainstorms/
+docs/plans/
