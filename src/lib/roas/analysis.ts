@@ -252,7 +252,10 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
     const roas = roasOf(a)
     const targetToDate = planRoas(toDate)
     const restInv = full && toDate ? full.inv - toDate.inv : 0
-    const requiredRest = !input.partial && full && restInv > 0 ? (full.value - a.value) / restInv : null
+    // ROAS que hace falta con la inversión pendiente del plan para cerrar el año en el ROAS objetivo anual:
+    // (ROAS objetivo × (inversión real acumulada + inversión pendiente) − valor acumulado) / inversión pendiente
+    const annualRoas = planRoas(full)
+    const requiredRest = !input.partial && annualRoas !== null && restInv > 0 ? (annualRoas * (a.cost + restInv) - a.value) / restInv : null
     const pct = roas !== null && targetToDate ? roas / targetToDate : null
     return { type: t, cost: a.cost, value: a.value, roas, targetToDate, planCostToDate: toDate?.inv ?? null, annualTarget: planRoas(full), requiredRest, pct, light: lightOf(pct, s) }
   })

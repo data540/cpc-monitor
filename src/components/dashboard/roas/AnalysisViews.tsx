@@ -98,7 +98,7 @@ export function SummaryTab({ a }: { a: RoasAnalysis }) {
             ))}</tbody>
           </table>
           <p className="num text-[11px] text-text-soft mt-2">
-            «Necesario resto del año» = (valor objetivo del año − valor acumulado) / inversión del plan pendiente. En rojo si exige más de un 20 % sobre el objetivo anual.
+            «Necesario resto del año» = ROAS que hace falta con la inversión pendiente del plan para cerrar el año en el ROAS objetivo anual. En rojo si exige más de un 20 % sobre el objetivo anual.
             {a.partial && ' No se calcula porque no están todas las cuentas del cliente.'}
           </p>
         </Card>
