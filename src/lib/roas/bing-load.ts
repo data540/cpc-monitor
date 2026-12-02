@@ -6,7 +6,7 @@ import { analyze, computeWindows } from './analysis'
 import { buildBingInput, channelMarketTargets, channelPlan, parseBingSheet } from './bing'
 import type { RoasPeriod } from './load'
 import { HttpError } from './schemas'
-import { settingsOf } from './server'
+import { settingsKey, settingsOf } from './server'
 import type { RoasAnalysis } from './types'
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
@@ -40,7 +40,7 @@ export async function fetchBingSheet(ref: string, force: boolean) {
     const tab = meta.sheets.find(x => x.properties.sheetId === sheet.gid) ?? meta.sheets[0]
     if (!tab) throw new HttpError(502, 'La hoja de Bing no tiene pestañas')
     const range = encodeURIComponent(`'${tab.properties.title.replace(/'/g, "''")}'`)
-    const v = await sheetJson<{ values?: unknown[][] }>(`${SHEETS}/${sheet.id}/values/${range}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`, token)
+    const v = await sheetJson<{ values?: unknown[][] }>(`${SHEETS}/${sheet.id}/values/${range}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`, token)
     return { ...parseBingSheet(v.values ?? []), tab: tab.properties.title }
   })
 }
@@ -53,7 +53,7 @@ export async function loadBingAnalysis(client: ClientLite, days: RoasPeriod, for
   const version = await prisma.targetVersion.findFirst({ where: { clientId: client.id, active: true }, include: { channels: true } })
   if (!version) throw new HttpError(409, 'Este cliente no tiene objetivos. Importa el Excel en Configuración.')
 
-  return cached(`roas-bing:${client.id}:${version.id}:${days}:${end ?? ''}`, force, async () => {
+  return cached(`roas-bing:${client.id}:${version.id}:${settingsKey(client.settings)}:${days}:${end ?? ''}`, force, async () => {
     const sheet = await fetchBingSheet(s.bingSheet!, force)
     const windows = computeWindows(days, end ? new Date(Date.parse(end) + 864e5) : undefined)
     const { accounts, data } = buildBingInput(sheet.rows, windows, s)

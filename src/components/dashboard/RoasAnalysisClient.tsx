@@ -51,8 +51,10 @@ export function RoasAnalysisClient() {
   const [channelSel, setChannel] = useState<Channel>('google')
   const [analysis, setAnalysis] = useState<Record<string, RoasAnalysis>>({})
   const [anLoading, setAnLoading] = useState(false)
-  const [anError, setAnError] = useState('')
+  // El error se guarda con la clave (canal, periodo, cuentas) que lo produjo: al cambiar a otra vista no se arrastra
+  const [anErr, setAnErr] = useState<{ key: string; msg: string } | null>(null)
   const reqSeq = useRef(0)
+  const clientSeq = useRef(0)
   const aiModel = useModelChoice()
   const [ai, setAi] = useState<Record<string, AiResult>>({})
   const [aiBusy, setAiBusy] = useState(false)
@@ -79,12 +81,17 @@ export function RoasAnalysisClient() {
   }, [])
 
   const loadClient = useCallback(async (id: string) => {
+    const seq = ++clientSeq.current // si entretanto se elige otro cliente, esta respuesta se descarta
     if (!id) { setClient(null); return }
     setLoading(true); setError('')
     try {
-      setClient(await api<ClientDetail>(`/api/roas/clients/${id}`))
+      const c = await api<ClientDetail>(`/api/roas/clients/${id}`)
+      if (seq !== clientSeq.current) return
+      setClient(c)
       setLastUpdate(new Date())
-    } catch (e) { setError((e as Error).message); setClient(null) } finally { setLoading(false) }
+    } catch (e) {
+      if (seq === clientSeq.current) { setError((e as Error).message); setClient(null) }
+    } finally { if (seq === clientSeq.current) setLoading(false) }
   }, [])
 
   useEffect(() => { loadClients() }, [loadClients])
@@ -102,6 +109,7 @@ export function RoasAnalysisClient() {
     ? `${channel}:${clientId}:${versionId}:${days}`
     : `${clientId}:${versionId}:${days}:${[...accFilter].sort().join(',')}`
   const current = analysis[anKey]
+  const anError = anErr?.key === anKey ? anErr.msg : ''
   const alerts = useMemo(() => (current && channel === 'google' ? alertsOf(current) : []), [current, channel])
   const aiKey = `${anKey}:${aiModel.family}`
 
@@ -118,18 +126,18 @@ export function RoasAnalysisClient() {
 
   const loadAnalysis = useCallback(async (force = false) => {
     if (!clientId || !versionId) return
-    const seq = ++reqSeq.current
-    setAnLoading(true); setAnError('')
+    const seq = ++reqSeq.current, key = anKey
+    setAnLoading(true); setAnErr(null)
     try {
       const qs = new URLSearchParams({ days: String(days) })
       if (accFilter.length && channel === 'google') qs.set('accounts', accFilter.join(','))
       if (force) qs.set('refresh', '1')
       const r = await api<RoasAnalysis>(`/api/roas/clients/${clientId}/${channel === 'google' ? 'analysis' : channel}?${qs}`)
       if (seq !== reqSeq.current) return
-      setAnalysis(s => ({ ...s, [anKey]: r }))
+      setAnalysis(s => ({ ...s, [key]: r }))
       setLastUpdate(new Date())
     } catch (e) {
-      if (seq === reqSeq.current) setAnError((e as Error).message)
+      if (seq === reqSeq.current) setAnErr({ key, msg: (e as Error).message })
     } finally {
       if (seq === reqSeq.current) setAnLoading(false)
     }

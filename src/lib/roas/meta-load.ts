@@ -9,7 +9,7 @@ import { analyze, computeWindows } from './analysis'
 import { buildBingInput, channelMarketTargets, channelPlan, type BingRow } from './bing'
 import type { RoasPeriod } from './load'
 import { HttpError } from './schemas'
-import { settingsOf } from './server'
+import { settingsKey, settingsOf } from './server'
 import type { AccountInput } from './analysis'
 import type { Market, RoasAnalysis } from './types'
 
@@ -114,7 +114,7 @@ export async function loadMetaAnalysis(client: ClientLite, days: RoasPeriod, for
   const version = await prisma.targetVersion.findFirst({ where: { clientId: client.id, active: true }, include: { channels: true } })
   if (!version) throw new HttpError(409, 'Este cliente no tiene objetivos. Importa el Excel en Configuración.')
 
-  return cached(`roas-meta:${client.id}:${version.id}:${days}:${end ?? ''}`, force, async () => {
+  return cached(`roas-meta:${client.id}:${version.id}:${settingsKey(client.settings)}:${days}:${end ?? ''}`, force, async () => {
     const windows = computeWindows(days, end ? new Date(Date.parse(end) + 864e5) : undefined)
     const earliest = [windows.ly.start, windows.ytd.start, windows.weeks.start, windows.prev.start].sort()[0]
     const rows = await fetchMetaRows(s.metaTable!, earliest, windows.cur.end, force)

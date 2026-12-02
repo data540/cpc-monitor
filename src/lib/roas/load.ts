@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { collectAccount } from './collect'
 import { analyze, computeWindows, type AccountDataInput } from './analysis'
 import { HttpError } from './schemas'
-import { settingsOf, visibleAccounts, type RoasAuth } from './server'
+import { settingsKey, settingsOf, visibleAccounts, type RoasAuth } from './server'
 import type { Market, RoasAnalysis, TargetType } from './types'
 import type { SnapChannel } from './snapshot'
 
@@ -38,7 +38,7 @@ export async function loadRoasAnalysis(
   if (!selected.length) throw new HttpError(403, 'No tienes acceso a ninguna cuenta de este cliente')
   const partial = selected.length < client.accounts.length
 
-  const key = `${auth.userId}:roas:${client.id}:${version.id}:${days}:${end ?? ''}:${selected.map(a => a.customerId).sort().join(',')}`
+  const key = `${auth.userId}:roas:${client.id}:${version.id}:${settingsKey(client.settings)}:${days}:${end ?? ''}:${selected.map(a => a.customerId).sort().join(',')}`
   return cached(key, force, async () => {
     const windows = computeWindows(days, end ? new Date(Date.parse(end) + 864e5) : undefined)
     const loginOf = new Map(auth.accessible.map(a => [a.id, a]))

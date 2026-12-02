@@ -68,7 +68,10 @@ export const authOptions: NextAuthOptions = {
       return true
     },
     async redirect({ url, baseUrl }) {
-      return url.startsWith(baseUrl) ? url : baseUrl + '/dashboard'
+      // Solo rutas propias o URLs del mismo origen (startsWith dejaría pasar https://app.vercel.app.otro.com)
+      if (url.startsWith('/') && !url.startsWith('//')) return baseUrl + url
+      try { if (new URL(url).origin === new URL(baseUrl).origin) return url } catch {}
+      return baseUrl + '/dashboard'
     },
     async jwt({ token, user, account }) {
       if (user) token.id = user.id
