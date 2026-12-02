@@ -229,7 +229,7 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
 // ── Panel principal ──
 export function ConfigPanel({ accounts, clients, client, onChanged, onSelect, onImported, onPendingImport }: {
   accounts: GoogleAdsAccount[]
-  clients: { id: string; name: string }[]
+  clients: { id: string; name: string; accountIds: string[] }[]
   client: ClientDetail | null
   onChanged: () => void
   onSelect: (id: string) => void
@@ -249,7 +249,7 @@ export function ConfigPanel({ accounts, clients, client, onChanged, onSelect, on
   }, [client])
 
   // Cuentas ya asignadas a cualquier cliente visible (para no ofrecerlas al crear)
-  const assigned = useMemo(() => new Set(client?.accounts.map(a => a.customerId) ?? []), [client])
+  const assigned = useMemo(() => new Set(clients.flatMap(c => c.accountIds)), [clients])
   const settings = client?.settings ?? DEFAULT_SETTINGS
 
   async function run(label: string, fn: () => Promise<unknown>) {

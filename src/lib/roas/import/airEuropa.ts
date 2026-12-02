@@ -115,7 +115,11 @@ function parseMarkets(g: Grid, warnings: string[]): { markets: ImportedMarket[];
       if (isActual) actualYears.add(year)
       for (const [m, c] of cols) {
         const roas = toNum(at(g, rr, c))
-        if (roas !== null) markets.push({ year, market: m, roas, isActual })
+        if (roas === null) continue
+        // Solo una fila por año y mercado (la BD lo exige): si hay real y objetivo del mismo año, manda el objetivo
+        const i = markets.findIndex(x => x.year === year && x.market === m)
+        if (i < 0) markets.push({ year, market: m, roas, isActual })
+        else if (markets[i].isActual && !isActual) markets[i] = { year, market: m, roas, isActual }
       }
     }
   }

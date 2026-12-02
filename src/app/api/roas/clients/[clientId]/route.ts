@@ -4,7 +4,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { jsonError, loadActiveTargets, loadVisibleClient, requireRoasAuth, settingsOf, visibleAccounts } from '@/lib/roas/server'
+import { hasFullAccess, jsonError, loadActiveTargets, loadVisibleClient, requireRoasAuth, settingsOf, visibleAccounts } from '@/lib/roas/server'
 import { HttpError, accountInputSchema, clientNameSchema, settingsSchema } from '@/lib/roas/schemas'
 
 export const dynamic = 'force-dynamic'
@@ -93,6 +93,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   if (auth instanceof NextResponse) return auth
   const client = await loadVisibleClient(params.clientId, auth)
   if (!client) return jsonError('Cliente no encontrado', 404)
+  if (!hasFullAccess(client, auth)) return jsonError('Solo puede borrar el cliente quien tiene acceso a todas sus cuentas', 403)
   await prisma.client.delete({ where: { id: client.id } })
   return NextResponse.json({ ok: true })
 }

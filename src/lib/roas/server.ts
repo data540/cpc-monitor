@@ -1,5 +1,6 @@
 // ── Utilidades de servidor de ROAS Analysis: acceso a clientes y objetivos ──
 // Solo servidor.
+import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserAdsAccounts, type AccessibleAccount } from '@/lib/account-access'
@@ -20,6 +21,9 @@ export async function requireRoasAuth(): Promise<RoasAuth | NextResponse> {
 }
 
 export const settingsOf = (raw: unknown): ClientSettings => ({ ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw as Partial<ClientSettings> : {}) })
+
+// Huella corta de las reglas: forma parte de las claves de caché para que un cambio de reglas se note al momento
+export const settingsKey = (raw: unknown) => createHash('sha1').update(JSON.stringify(settingsOf(raw))).digest('hex').slice(0, 10)
 
 // Un cliente es visible si el usuario accede a alguna de sus cuentas, o si lo creó y aún no tiene cuentas
 export async function loadVisibleClient(id: string, auth: RoasAuth) {
@@ -59,6 +63,13 @@ export async function loadActiveTargets(clientId: string) {
 export function visibleAccounts<T extends { customerId: string }>(accounts: T[], auth: RoasAuth) {
   const ids = new Set(auth.accessible.map(a => a.id))
   return accounts.filter(a => ids.has(a.customerId))
+}
+
+// Acceso completo: el usuario ve todas las cuentas del cliente (o lo creó y aún no tiene cuentas).
+// Necesario para borrar el cliente y para el historial, que guarda datos de todas las cuentas.
+export function hasFullAccess(client: { createdBy: string | null; accounts: { customerId: string }[] }, auth: RoasAuth) {
+  if (!client.accounts.length) return client.createdBy === auth.userId
+  return visibleAccounts(client.accounts, auth).length === client.accounts.length
 }
 
 export const jsonError = (error: string, status = 400) => NextResponse.json({ error }, { status })

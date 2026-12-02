@@ -23,7 +23,7 @@ function num(v: unknown): number {
 
 // dd/mm/yyyy, yyyy-mm-dd o número de serie de Sheets → yyyy-mm-dd
 function isoDate(v: unknown): string | null {
-  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5).toISOString().slice(0, 10)
+  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 864e5).toISOString().slice(0, 10)
   const s = String(v ?? '').trim()
   let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
   if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
