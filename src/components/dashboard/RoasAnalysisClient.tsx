@@ -25,6 +25,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'objetivos', label: 'Objetivos' }, { id: 'config', label: 'Configuración' },
 ]
 const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas', 'ia']
+// Pestañas que de momento solo funcionan con Google Ads (Bing no tiene objetivos por tipo ni mercado)
+const GOOGLE_ONLY_TABS: Tab[] = ['camino', 'alertas', 'ia']
+type Channel = 'google' | 'bing'
+const CHANNEL_LABEL: Record<Channel, string> = { google: 'Google Ads', bing: 'Bing' }
 const PERIODS = [7, 14, 30, 60] as const
 type Period = typeof PERIODS[number]
 const CLIENT_KEY = 'roas_client'
@@ -44,6 +48,7 @@ export function RoasAnalysisClient() {
 
   const [days, setDays] = useState<Period>(30)
   const [accFilter, setAccFilter] = useState<string[]>([])
+  const [channelSel, setChannel] = useState<Channel>('google')
   const [analysis, setAnalysis] = useState<Record<string, RoasAnalysis>>({})
   const [anLoading, setAnLoading] = useState(false)
   const [anError, setAnError] = useState('')
@@ -91,9 +96,13 @@ export function RoasAnalysisClient() {
 
   // ── Análisis ──
   const versionId = client?.targets?.version.id ?? ''
-  const anKey = `${clientId}:${versionId}:${days}:${[...accFilter].sort().join(',')}`
+  const hasBing = !!client?.settings.bingSheet
+  const channel: Channel = hasBing ? channelSel : 'google'
+  const anKey = channel === 'bing'
+    ? `bing:${clientId}:${versionId}:${days}`
+    : `${clientId}:${versionId}:${days}:${[...accFilter].sort().join(',')}`
   const current = analysis[anKey]
-  const alerts = useMemo(() => (current ? alertsOf(current) : []), [current])
+  const alerts = useMemo(() => (current && channel === 'google' ? alertsOf(current) : []), [current, channel])
   const aiKey = `${anKey}:${aiModel.family}`
 
   async function runAi() {
@@ -113,9 +122,9 @@ export function RoasAnalysisClient() {
     setAnLoading(true); setAnError('')
     try {
       const qs = new URLSearchParams({ days: String(days) })
-      if (accFilter.length) qs.set('accounts', accFilter.join(','))
+      if (accFilter.length && channel === 'google') qs.set('accounts', accFilter.join(','))
       if (force) qs.set('refresh', '1')
-      const r = await api<RoasAnalysis>(`/api/roas/clients/${clientId}/analysis?${qs}`)
+      const r = await api<RoasAnalysis>(`/api/roas/clients/${clientId}/${channel === 'bing' ? 'bing' : 'analysis'}?${qs}`)
       if (seq !== reqSeq.current) return
       setAnalysis(s => ({ ...s, [anKey]: r }))
       setLastUpdate(new Date())
@@ -124,7 +133,7 @@ export function RoasAnalysisClient() {
     } finally {
       if (seq === reqSeq.current) setAnLoading(false)
     }
-  }, [clientId, versionId, days, accFilter, anKey])
+  }, [clientId, versionId, days, accFilter, anKey, channel])
 
   useEffect(() => {
     if (ANALYSIS_TABS.includes(tab) && versionId && !analysis[anKey]) loadAnalysis()
@@ -160,8 +169,9 @@ export function RoasAnalysisClient() {
           <div className="flex items-center gap-2 flex-wrap">
             {isAnalysisTab && client?.targets && (
               <>
+                {hasBing && <Seg value={channel} onChange={setChannel} options={(['google', 'bing'] as Channel[]).map(c => ({ v: c, l: CHANNEL_LABEL[c] }))} />}
                 <Seg value={days} onChange={setDays} options={PERIODS.map(p => ({ v: p, l: `${p} d` }))} />
-                {client.accounts.length > 1 && (
+                {channel === 'google' && client.accounts.length > 1 && (
                   <MultiSelect value={accFilter} onChange={setAccFilter} allLabel="Todas las cuentas" noun="cuentas" width="w-52"
                     options={client.accounts.map(a => ({ v: a.customerId, l: a.name }))} />
                 )}
@@ -192,7 +202,8 @@ export function RoasAnalysisClient() {
           : loading && !client ? <Card><Empty text="Cargando cliente…" /></Card>
           : client && !client.targets ? <Card><Empty text="Este cliente aún no tiene objetivos guardados. En Configuración, sube el Excel, pulsa «Vista previa» y después «Guardar como objetivos activos»." /></Card>
           : anError ? <Card><p className="num text-[12px] text-red-DEFAULT">{anError}</p></Card>
-          : !current ? <Card><Empty text={`Consultando Google Ads (${client?.accounts.length ?? 0} cuentas, ${days} días)… puede tardar hasta un minuto.`} /></Card>
+          : channel === 'bing' && GOOGLE_ONLY_TABS.includes(tab) ? <Card><Empty text="Esta pestaña de momento solo está disponible para Google Ads. Para Bing, usa Resumen, Tipos y mercados o Campañas." /></Card>
+          : !current ? <Card><Empty text={channel === 'bing' ? `Leyendo la hoja de Bing (${days} días)…` : `Consultando Google Ads (${client?.accounts.length ?? 0} cuentas, ${days} días)… puede tardar hasta un minuto.`} /></Card>
           : (
             <>
               {current.warnings.length > 0 && (

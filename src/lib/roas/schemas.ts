@@ -20,6 +20,7 @@ export const settingsSchema = z.object({
   amberAt: z.number().min(0.3).max(2),
   minSpendShare: z.number().min(0).max(0.5),
   minConversions: z.number().int().min(0).max(1000),
+  bingSheet: z.string().trim().max(400),
 }).partial()
 
 export class HttpError extends Error {
