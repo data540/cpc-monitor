@@ -68,7 +68,7 @@ export function SummaryTab({ a }: { a: RoasAnalysis }) {
     <div className="space-y-4">
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
         <GroupCard g={a.total} big />
-        {a.byType.map(g => <GroupCard key={g.key} g={g} />)}
+        {a.channel !== 'meta' && a.byType.map(g => <GroupCard key={g.key} g={g} />)}
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         {a.byMarket.map(g => <GroupCard key={g.key} g={g} />)}
@@ -83,7 +83,7 @@ export function SummaryTab({ a }: { a: RoasAnalysis }) {
               <th className="py-2 px-2 text-right" title="ROAS que hace falta el resto del año, con la inversión del plan, para cerrar en el objetivo anual">Necesario resto del año</th>
               <th className="py-2 px-2 text-left">Estado</th>
             </tr></thead>
-            <tbody>{a.ytd.map(y => (
+            <tbody>{a.ytd.filter(y => a.channel !== 'meta' || y.type === 'TOTAL').map(y => (
               <tr key={y.type} className={`border-b border-bg-border/50 ${y.type === 'TOTAL' ? 'font-bold' : ''}`}>
                 <td className="py-1.5 px-2 text-text-primary">{TYPE_LABEL[y.type]}</td>
                 <td className="py-1.5 px-2 text-right text-text-primary">{fmtRoas(y.roas)}</td>
@@ -173,7 +173,7 @@ export function TypesMarketsTab({ a }: { a: RoasAnalysis }) {
               <th className="py-2 px-2 text-right">Total</th><th className="py-2 px-2 text-right">Objetivo tipo</th>
             </tr></thead>
             <tbody>
-              {CAMPAIGN_TYPES.map(t => {
+              {(a.channel === 'meta' ? [] : CAMPAIGN_TYPES).map(t => {
                 const g = a.byType.find(x => x.key === t)!
                 return (
                   <tr key={t} className="border-b border-bg-border/50">
@@ -208,7 +208,7 @@ export function TypesMarketsTab({ a }: { a: RoasAnalysis }) {
               <th className="py-2 px-2 text-right">Tasa de conv.</th><th className="py-2 px-2 text-right">Valor / conv.</th><th className="py-2 px-2 text-right">CPC</th>
               <th className="py-2 px-2 text-left">Diagnóstico</th>
             </tr></thead>
-            <tbody>{[a.total, ...a.byType, ...a.byMarket].map(g => <DecompRow key={g.key} g={g} />)}</tbody>
+            <tbody>{[a.total, ...(a.channel === 'meta' ? [] : a.byType), ...a.byMarket].map(g => <DecompRow key={g.key} g={g} />)}</tbody>
           </table>
         </div>
         <p className="num text-[11px] text-text-soft mt-2">Tipos y total se comparan con el plan del Excel (CR, valor por conversión y CPC del plan del periodo); los mercados, con el periodo anterior. En rojo, el factor que más resta.</p>
@@ -241,6 +241,7 @@ export function CampaignsTab({ a }: { a: RoasAnalysis }) {
     for (const c of all) m.set(c.light, (m.get(c.light) ?? 0) + 1)
     return m
   }, [all])
+  const showType = a.channel !== 'meta'
   const accOptions = useMemo(() => [...new Map(all.map(c => [c.accountId, c.accountName])).entries()].map(([v, l]) => ({ v, l })), [all])
 
   return (
@@ -255,8 +256,8 @@ export function CampaignsTab({ a }: { a: RoasAnalysis }) {
       </div>
       <div className="flex items-center gap-2 flex-wrap mb-3">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Filtrar por nombre…" className={`${inputCls} w-56`} />
-        <MultiSelect value={types} onChange={setTypes} allLabel="Todos los tipos" noun="tipos" width="w-44"
-          options={CAMPAIGN_TYPES.map(t => ({ v: t, l: TYPE_LABEL[t], count: all.filter(c => c.type === t).length }))} />
+        {showType && <MultiSelect value={types} onChange={setTypes} allLabel="Todos los tipos" noun="tipos" width="w-44"
+          options={CAMPAIGN_TYPES.map(t => ({ v: t, l: TYPE_LABEL[t], count: all.filter(c => c.type === t).length }))} />}
         <MultiSelect value={markets} onChange={setMarkets} allLabel="Todos los mercados" noun="mercados" width="w-44"
           options={MARKETS.map(m => ({ v: m, l: MARKET_LABEL[m], count: all.filter(c => c.market === m).length }))} />
         <MultiSelect value={lights} onChange={setLights} allLabel="Todos los estados" noun="estados" width="w-44"
@@ -271,7 +272,7 @@ export function CampaignsTab({ a }: { a: RoasAnalysis }) {
             <thead className="sticky top-0 bg-bg-card"><tr className="text-text-soft text-[10px] tracking-widest uppercase border-b border-bg-border">
               <SortTh s={sort} k="name" label="Campaña" align="left" />
               <SortTh s={sort} k="lightRank" label="Estado" align="left" />
-              <SortTh s={sort} k="type" label="Tipo" align="left" />
+              {showType && <SortTh s={sort} k="type" label="Tipo" align="left" />}
               <SortTh s={sort} k="costEur" label="Inversión" />
               <SortTh s={sort} k="valueEur" label="Valor" />
               <SortTh s={sort} k="roas" label="ROAS" />
@@ -292,10 +293,10 @@ export function CampaignsTab({ a }: { a: RoasAnalysis }) {
               <tr key={`${c.accountId}:${c.id}`} className="border-b border-bg-border/50">
                 <td className="py-1.5 px-2 max-w-[340px]">
                   <div className="text-text-primary truncate" title={c.name}>{c.name}</div>
-                  <div className="text-[10px] text-text-soft">{c.accountName} · {MARKET_LABEL[c.market]}{c.status !== 'ENABLED' ? ` · ${c.status === 'PAUSED' ? 'pausada' : c.status.toLowerCase()}` : ''}</div>
+                  <div className="text-[10px] text-text-soft">{c.accountName} · {MARKET_LABEL[c.market]}{c.status && c.status !== 'ENABLED' ? ` · ${c.status === 'PAUSED' ? 'pausada' : c.status.toLowerCase()}` : ''}</div>
                 </td>
                 <td className="py-1.5 px-2"><LightBadge light={c.light} /></td>
-                <td className="py-1.5 px-2 text-text-soft whitespace-nowrap">{TYPE_LABEL[c.type]}</td>
+                {showType && <td className="py-1.5 px-2 text-text-soft whitespace-nowrap">{TYPE_LABEL[c.type]}</td>}
                 <td className="py-1.5 px-2 text-right whitespace-nowrap">{fmtMoney(c.cost, c.currency, 0)}</td>
                 <td className="py-1.5 px-2 text-right whitespace-nowrap text-text-soft">{fmtMoney(c.value, c.currency, 0)}</td>
                 <td className={`py-1.5 px-2 text-right font-bold ${LIGHT_CFG[c.light].text}`}>{fmtRoas(c.roas)}</td>

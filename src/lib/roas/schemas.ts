@@ -21,6 +21,7 @@ export const settingsSchema = z.object({
   minSpendShare: z.number().min(0).max(0.5),
   minConversions: z.number().int().min(0).max(1000),
   bingSheet: z.string().trim().max(400),
+  metaTable: z.string().trim().max(300).regex(/^$|^[a-z0-9-]+\.\w+\.[\w-]+$/i, 'Tabla de Meta: proyecto.dataset.tabla'),
 }).partial()
 
 export class HttpError extends Error {

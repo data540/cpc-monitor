@@ -33,6 +33,8 @@ export interface ClientSettings {
   minConversions: number // 10
   // Hoja de Google con los datos de Bing (enlace o ID), compartida con la cuenta de servicio
   bingSheet?: string
+  // Tabla de BigQuery con los datos de Meta (proyecto.dataset.tabla), compartida con la cuenta de servicio
+  metaTable?: string
 }
 
 export const DEFAULT_SETTINGS: ClientSettings = {
@@ -167,6 +169,7 @@ export interface WeekPoint { week: string; roas: number | null; target: number |
 
 export interface RoasAnalysis {
   generatedAt: string
+  channel?: 'google' | 'bing' | 'meta'
   year: number
   windows: { cur: Window; prev: Window; ly: Window; ytd: Window }
   total: GroupPerf

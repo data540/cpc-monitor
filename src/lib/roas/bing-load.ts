@@ -65,7 +65,9 @@ export async function loadBingAnalysis(client: ClientLite, days: RoasPeriod, for
     if (!targets.length) warnings.push('El Excel de objetivos no tiene objetivo de Bing: se muestra el ROAS sin semáforo.')
     warnings.push('Bing solo tiene objetivo anual de canal: tipos, mercados y campañas se muestran sin objetivo propio.')
 
-    return analyze({
+    return {
+      channel: 'bing' as const,
+      ...analyze({
       days, windows, accounts, data,
       plan: channelPlan(targets),
       markets: [],
@@ -73,6 +75,7 @@ export async function loadBingAnalysis(client: ClientLite, days: RoasPeriod, for
       fx: () => 1, // la hoja viene en EUR
       partial: false,
       warnings,
-    })
+    }),
+    }
   })
 }
