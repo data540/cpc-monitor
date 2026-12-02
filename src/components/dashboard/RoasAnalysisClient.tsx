@@ -12,15 +12,18 @@ import { ConfigPanel } from './roas/ConfigPanel'
 import { TargetsView } from './roas/TargetsView'
 import { CampaignsTab, SummaryTab, TypesMarketsTab } from './roas/AnalysisViews'
 import { AlertsTab, PathTab, alertsOf } from './roas/PathTab'
+import { AiTab, type AiResult } from './roas/AiTab'
+import { useModelChoice } from './ModelPicker'
 import { Card, Empty, Seg, api } from './roas/ui'
 
-type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'objetivos' | 'config'
+type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'ia' | 'objetivos' | 'config'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'resumen', label: 'Resumen' }, { id: 'tipos', label: 'Tipos y mercados' }, { id: 'campanas', label: 'Campañas' },
   { id: 'camino', label: 'Camino al objetivo' }, { id: 'alertas', label: 'Alertas' },
+  { id: 'ia', label: 'Análisis IA' },
   { id: 'objetivos', label: 'Objetivos' }, { id: 'config', label: 'Configuración' },
 ]
-const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas']
+const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas', 'ia']
 const PERIODS = [7, 14, 30, 60] as const
 type Period = typeof PERIODS[number]
 const CLIENT_KEY = 'roas_client'
@@ -44,6 +47,10 @@ export function RoasAnalysisClient() {
   const [anLoading, setAnLoading] = useState(false)
   const [anError, setAnError] = useState('')
   const reqSeq = useRef(0)
+  const aiModel = useModelChoice()
+  const [ai, setAi] = useState<Record<string, AiResult>>({})
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiError, setAiError] = useState('')
 
   const goTab = (id: Tab) => {
     if (id !== tab && pendingImport && !confirm('Tienes una vista previa del Excel sin guardar. Si sales, se perderá. ¿Salir igualmente?')) return
@@ -86,6 +93,18 @@ export function RoasAnalysisClient() {
   const anKey = `${clientId}:${versionId}:${days}:${[...accFilter].sort().join(',')}`
   const current = analysis[anKey]
   const alerts = useMemo(() => (current ? alertsOf(current) : []), [current])
+  const aiKey = `${anKey}:${aiModel.family}`
+
+  async function runAi() {
+    setAiBusy(true); setAiError('')
+    try {
+      const r = await api<AiResult>(`/api/roas/clients/${clientId}/ai`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days, accounts: accFilter.length ? accFilter : undefined, model: aiModel.model }),
+      })
+      setAi(s => ({ ...s, [aiKey]: r }))
+    } catch (e) { setAiError((e as Error).message) } finally { setAiBusy(false) }
+  }
 
   const loadAnalysis = useCallback(async (force = false) => {
     if (!clientId || !versionId) return
@@ -187,6 +206,10 @@ export function RoasAnalysisClient() {
               {tab === 'campanas' && <CampaignsTab a={current} />}
               {tab === 'camino' && <PathTab a={current} />}
               {tab === 'alertas' && <AlertsTab alerts={alerts} />}
+              {tab === 'ia' && client && (
+                <AiTab clientName={client.name} a={current} alerts={alerts} choice={aiModel}
+                  result={ai[aiKey] ?? null} busy={aiBusy} error={aiError} onRun={runAi} />
+              )}
             </>
           )
         )}
