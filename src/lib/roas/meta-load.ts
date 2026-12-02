@@ -6,7 +6,7 @@ import { loadFx } from '@/lib/fx'
 import { getServiceAccountToken, serviceAccountEmail } from '@/lib/google-sa'
 import { prisma } from '@/lib/prisma'
 import { analyze, computeWindows } from './analysis'
-import { buildBingInput, channelPlan, type BingRow } from './bing'
+import { buildBingInput, channelMarketTargets, channelPlan, type BingRow } from './bing'
 import type { RoasPeriod } from './load'
 import { HttpError } from './schemas'
 import { settingsOf } from './server'
@@ -134,10 +134,10 @@ export async function loadMetaAnalysis(client: ClientLite, days: RoasPeriod, for
     if (lastDate && lastDate < windows.cur.end) warnings.push(`La tabla de Meta llega hasta el ${lastDate}: los días posteriores cuentan como sin datos.`)
     const targets = version.channels.filter(c => c.channel === 'META')
     if (!targets.length) warnings.push('El Excel de objetivos no tiene objetivo de Meta: se muestra el ROAS sin semáforo.')
-    warnings.push('Meta solo tiene objetivo anual de canal: mercados y campañas se muestran sin objetivo propio.')
+    warnings.push('Meta solo tiene objetivo anual de canal: mercados y campañas se comparan con él.')
 
     return {
-      ...analyze({ days, windows, accounts, data, plan: channelPlan(targets), markets: [], settings: s, fx: fx.avg, partial: false, warnings }),
+      ...analyze({ days, windows, accounts, data, plan: channelPlan(targets), markets: channelMarketTargets(targets), settings: s, fx: fx.avg, partial: false, warnings, campaignsVsTotal: true }),
       channel: 'meta' as const,
     }
   })

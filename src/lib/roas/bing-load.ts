@@ -3,7 +3,7 @@ import { cached } from '@/lib/cpa/route-helpers'
 import { getServiceAccountToken, serviceAccountEmail } from '@/lib/google-sa'
 import { prisma } from '@/lib/prisma'
 import { analyze, computeWindows } from './analysis'
-import { buildBingInput, channelPlan, parseBingSheet } from './bing'
+import { buildBingInput, channelMarketTargets, channelPlan, parseBingSheet } from './bing'
 import type { RoasPeriod } from './load'
 import { HttpError } from './schemas'
 import { settingsOf } from './server'
@@ -63,14 +63,14 @@ export async function loadBingAnalysis(client: ClientLite, days: RoasPeriod, for
     if (sheet.skipped) warnings.push(`${sheet.skipped} filas de la hoja sin fecha, cuenta o campaña; se ignoran.`)
     const targets = version.channels.filter(c => c.channel === 'BING')
     if (!targets.length) warnings.push('El Excel de objetivos no tiene objetivo de Bing: se muestra el ROAS sin semáforo.')
-    warnings.push('Bing solo tiene objetivo anual de canal: tipos, mercados y campañas se muestran sin objetivo propio.')
+    warnings.push('Bing solo tiene objetivo anual de canal: los mercados se comparan con él; tipos y campañas, sin objetivo (Marca y Genéricas no son comparables con un único ROAS).')
 
     return {
       channel: 'bing' as const,
       ...analyze({
       days, windows, accounts, data,
       plan: channelPlan(targets),
-      markets: [],
+      markets: channelMarketTargets(targets),
       settings: s,
       fx: () => 1, // la hoja viene en EUR
       partial: false,

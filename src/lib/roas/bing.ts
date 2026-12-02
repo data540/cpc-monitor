@@ -1,9 +1,9 @@
 // ── Bing (Microsoft Ads) desde la hoja de Google que exporta el script del cliente ──
 // Hoja: una fila por cuenta, día y campaña (Cuenta, Fecha, Campaña, Impresiones, Clics, Gasto, Conversiones, Revenue), en EUR.
 // Se analiza con el mismo motor que Google Ads; el objetivo es el ROAS anual del canal (hoja «META y BING» del Excel).
-import { addDays, addM, emptyM, type AccountDataInput, type AccountInput, type CampInput, type PlanRow } from './analysis'
+import { addDays, addM, emptyM, type AccountDataInput, type AccountInput, type CampInput, type MarketTarget, type PlanRow } from './analysis'
 import { countryFromAccountName, marketFromCountry } from './classify'
-import type { ClientSettings, RMetrics } from './types'
+import { MARKETS, type ClientSettings, type RMetrics } from './types'
 
 export interface BingRow {
   account: string; date: string; campaign: string
@@ -122,4 +122,10 @@ export function channelPlan(targets: { year: number; investment: number; convVal
       return { year: t.year, month: i + 1, type: 'TOTAL' as const, investment: t.investment * k, convValue: t.convValue * k, conversions: null, clicks: null }
     })
   })
+}
+
+// El objetivo anual del canal también sirve de referencia para cada mercado (el Excel no tiene desglose)
+// ROAS = valor / inversión del Excel (igual que el total; la columna ROAS del Excel viene redondeada)
+export function channelMarketTargets(targets: { year: number; roas: number; investment: number; convValue: number }[]): MarketTarget[] {
+  return targets.flatMap(t => MARKETS.map(market => ({ year: t.year, market, roas: t.investment > 0 ? t.convValue / t.investment : t.roas, isActual: false })))
 }
