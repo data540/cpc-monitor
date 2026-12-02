@@ -19,7 +19,11 @@ export interface SnapshotData {
   campaigns: { red: number; amber: number; green: number; insufficient: number }
   worst: { name: string; account: string; type: CampaignType; market: Market; cost: number; roas: number | null; target: number | null; pct: number | null }[]
   alerts: { level: RoasAlert['level']; title: string }[]
+  // Otros canales de la misma semana (sin alertas); error si no se pudo leer el canal
+  channels?: Partial<Record<SnapChannel, SnapshotData>>
+  channelErrors?: Partial<Record<SnapChannel, string>>
 }
+export type SnapChannel = 'bing' | 'meta'
 
 const g = (x: GroupPerf): SnapGroup => ({
   key: x.key, label: x.label, roas: x.roas, target: x.target, pct: x.pct, light: x.light,

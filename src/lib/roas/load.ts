@@ -8,6 +8,7 @@ import { analyze, computeWindows, type AccountDataInput } from './analysis'
 import { HttpError } from './schemas'
 import { settingsOf, visibleAccounts, type RoasAuth } from './server'
 import type { Market, RoasAnalysis, TargetType } from './types'
+import type { SnapChannel } from './snapshot'
 
 const CONCURRENCY = 6
 export const PERIODS = [7, 14, 30, 60] as const
@@ -78,6 +79,21 @@ export async function saveWeeklySnapshot(auth: RoasAuth, client: ClientWithAccou
   const week = lastCompleteWeek(today)
   const a = await loadRoasAnalysis(auth, client, 7, undefined, true, week.end)
   const data = buildSnapshot(a, runRoasRules(a))
+
+  // Bing y Meta de la misma semana, si el cliente los tiene configurados; un fallo no impide guardar Google
+  const s = settingsOf(client.settings)
+  const extra: { ch: SnapChannel; load: () => Promise<RoasAnalysis> }[] = []
+  if (s.bingSheet) extra.push({ ch: 'bing', load: async () => (await import('./bing-load')).loadBingAnalysis(client, 7, true, week.end) })
+  if (s.metaTable) extra.push({ ch: 'meta', load: async () => (await import('./meta-load')).loadMetaAnalysis(client, 7, true, week.end) })
+  for (const { ch, load } of extra) {
+    try {
+      (data.channels ??= {})[ch] = buildSnapshot(await load(), [])
+    } catch (e: any) {
+      (data.channelErrors ??= {})[ch] = e?.message ?? 'error'
+      console.error(`[roas/snapshot] ${ch}`, e)
+    }
+  }
+
   const weekStart = new Date(`${week.start}T00:00:00Z`)
   await prisma.roasSnapshot.upsert({
     where: { clientId_weekStart: { clientId: client.id, weekStart } },
