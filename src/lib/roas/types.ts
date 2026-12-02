@@ -19,17 +19,25 @@ export interface ClientSettings {
   brandKeywords: string[]
   // Palabras que la marcan como Demand Gen (además del canal DEMAND_GEN de la API)
   demandGenKeywords: string[]
+  // Palabras que fuerzan Genéricas aunque el nombre contenga Marca (p. ej. RUTA: toda ruta es genérica)
+  genericKeywords: string[]
+  // Palabras que excluyen la campaña del análisis (no cuenta en ningún tipo ni en el total)
+  excludeKeywords: string[]
   // Códigos de país (del nombre de la cuenta) que cuentan como América; ES = España; resto = Europa
   americasCountries: string[]
   // Semáforo: % del objetivo
   greenAt: number   // ≥ → cumple (1.0)
   amberAt: number   // ≥ → en riesgo (0.9); por debajo → no cumple
-  minSpendShare: number // < → datos insuficientes (0.01 de la inversión de su tipo)
+  // Datos insuficientes: menos de minConversions conversiones Y menos de minSpendShare de la inversión de su tipo
+  minSpendShare: number // 0.01
+  minConversions: number // 10
 }
 
 export const DEFAULT_SETTINGS: ClientSettings = {
   brandKeywords: ['MARCA', 'BRAND'],
   demandGenKeywords: ['DEMAND', 'DGEN'],
+  genericKeywords: ['RUTA'],
+  excludeKeywords: ['AGENCIA'],
   // Incluye códigos no ISO usados en los nombres de cuenta (RD = República Dominicana)
   americasCountries: [
     'US', 'CA', 'MX', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'CU', 'DO', 'RD', 'PR', 'HT', 'JM',
@@ -38,6 +46,7 @@ export const DEFAULT_SETTINGS: ClientSettings = {
   greenAt: 1,
   amberAt: 0.9,
   minSpendShare: 0.01,
+  minConversions: 10,
 }
 
 // ── Resultado del importador de Excel ──

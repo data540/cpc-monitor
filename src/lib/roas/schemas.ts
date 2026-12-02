@@ -13,10 +13,13 @@ export const clientNameSchema = z.string().trim().min(2, 'Nombre demasiado corto
 export const settingsSchema = z.object({
   brandKeywords: z.array(z.string().trim().min(1).max(40)).max(20),
   demandGenKeywords: z.array(z.string().trim().min(1).max(40)).max(20),
+  genericKeywords: z.array(z.string().trim().min(1).max(40)).max(20),
+  excludeKeywords: z.array(z.string().trim().min(1).max(40)).max(20),
   americasCountries: z.array(z.string().trim().toUpperCase().regex(/^[A-Z]{2,3}$/)).max(80),
   greenAt: z.number().min(0.5).max(2),
   amberAt: z.number().min(0.3).max(2),
   minSpendShare: z.number().min(0).max(0.5),
+  minConversions: z.number().int().min(0).max(1000),
 }).partial()
 
 export class HttpError extends Error {
