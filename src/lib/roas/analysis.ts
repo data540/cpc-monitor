@@ -131,6 +131,7 @@ export interface AnalysisInput {
   fx: (currency: string, start: string, end: string) => number | null
   partial: boolean
   warnings?: string[]
+  campaignsVsTotal?: boolean // campañas contra el objetivo total (canales sin objetivo por tipo, como Meta)
 }
 
 export function analyze(input: AnalysisInput): RoasAnalysis {
@@ -242,11 +243,13 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
 
   // Campañas: objetivo de su tipo, peso en la inversión del tipo y semáforo
   const campaigns: CampaignPerf[] = pending.map(({ cur, prev, ...c }) => {
-    const target = typeTarget(c.type)
-    const typeCost = byType.get(c.type)!.cur.cost
+    // Con campaignsVsTotal (Meta), cada campaña se compara con el objetivo del canal y su peso es sobre el total
+    const ref: TargetType = input.campaignsVsTotal ? 'TOTAL' : c.type
+    const target = typeTarget(ref)
+    const typeCost = input.campaignsVsTotal ? total.cur.cost : byType.get(c.type)!.cur.cost
     const share = typeCost > 0 ? c.costEur / typeCost : null
     const pct = c.roas !== null && target ? c.roas / target : null
-    let light = confirm7(lightOf(pct, s), days, roasOf(addM(cur, prev)), typeTarget14(c.type), s)
+    let light = confirm7(lightOf(pct, s), days, roasOf(addM(cur, prev)), typeTarget14(ref), s)
     // Insuficiente solo si tiene pocas conversiones Y poco peso en su tipo
     const fewConv = c.conversions < (s.minConversions ?? 0)
     if (c.costEur <= 0 || (fewConv && share !== null && share < s.minSpendShare)) light = 'insufficient'
