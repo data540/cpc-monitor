@@ -13,14 +13,15 @@ import { TargetsView } from './roas/TargetsView'
 import { CampaignsTab, SummaryTab, TypesMarketsTab } from './roas/AnalysisViews'
 import { AlertsTab, PathTab, alertsOf } from './roas/PathTab'
 import { AiTab, type AiResult } from './roas/AiTab'
+import { HistoryTab } from './roas/HistoryTab'
 import { useModelChoice } from './ModelPicker'
 import { Card, Empty, Seg, api } from './roas/ui'
 
-type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'ia' | 'objetivos' | 'config'
+type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'ia' | 'historial' | 'objetivos' | 'config'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'resumen', label: 'Resumen' }, { id: 'tipos', label: 'Tipos y mercados' }, { id: 'campanas', label: 'Campañas' },
   { id: 'camino', label: 'Camino al objetivo' }, { id: 'alertas', label: 'Alertas' },
-  { id: 'ia', label: 'Análisis IA' },
+  { id: 'ia', label: 'Análisis IA' }, { id: 'historial', label: 'Historial' },
   { id: 'objetivos', label: 'Objetivos' }, { id: 'config', label: 'Configuración' },
 ]
 const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas', 'ia']
@@ -212,6 +213,12 @@ export function RoasAnalysisClient() {
               )}
             </>
           )
+        )}
+
+        {tab === 'historial' && clients && (
+          !clients.length ? <Card><Empty text="Aún no hay clientes." /></Card>
+          : client && !client.targets ? <Card><Empty text="Este cliente aún no tiene objetivos guardados." /></Card>
+          : client?.targets && <HistoryTab clientId={client.id} />
         )}
 
         {tab === 'objetivos' && clients && (

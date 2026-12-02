@@ -24,6 +24,7 @@ type ClientWithAccounts = { id: string; name: string; settings: unknown; account
 
 export async function loadRoasAnalysis(
   auth: RoasAuth, client: ClientWithAccounts, days: RoasPeriod, accountFilter: string[] | undefined, force: boolean,
+  end?: string, // último día incluido (yyyy-mm-dd); por defecto, ayer
 ): Promise<RoasAnalysis> {
   const developerToken = process.env.GOOGLE_ADS_DEVELOPER_TOKEN
   if (!developerToken) throw new HttpError(500, 'Missing GOOGLE_ADS_DEVELOPER_TOKEN')
@@ -36,9 +37,9 @@ export async function loadRoasAnalysis(
   if (!selected.length) throw new HttpError(403, 'No tienes acceso a ninguna cuenta de este cliente')
   const partial = selected.length < client.accounts.length
 
-  const key = `${auth.userId}:roas:${client.id}:${version.id}:${days}:${selected.map(a => a.customerId).sort().join(',')}`
+  const key = `${auth.userId}:roas:${client.id}:${version.id}:${days}:${end ?? ''}:${selected.map(a => a.customerId).sort().join(',')}`
   return cached(key, force, async () => {
-    const windows = computeWindows(days)
+    const windows = computeWindows(days, end ? new Date(Date.parse(end) + 864e5) : undefined)
     const loginOf = new Map(auth.accessible.map(a => [a.id, a]))
     const earliest = [windows.ly.start, windows.ytd.start, windows.weeks.start, windows.prev.start].sort()[0]
     const fx = await loadFx(selected.map(a => a.currency), earliest, windows.cur.end)
@@ -68,4 +69,20 @@ export async function loadRoasAnalysis(
       warnings: fx.missing.length ? [`Sin tipo de cambio BCE para ${fx.missing.join(', ')}`] : [],
     })
   })
+}
+
+// ── Foto semanal: semana completa anterior (lunes-domingo) de un cliente ──
+export async function saveWeeklySnapshot(auth: RoasAuth, client: ClientWithAccounts, today = new Date()) {
+  const { buildSnapshot, lastCompleteWeek } = await import('./snapshot')
+  const { runRoasRules } = await import('./rules')
+  const week = lastCompleteWeek(today)
+  const a = await loadRoasAnalysis(auth, client, 7, undefined, true, week.end)
+  const data = buildSnapshot(a, runRoasRules(a))
+  const weekStart = new Date(`${week.start}T00:00:00Z`)
+  await prisma.roasSnapshot.upsert({
+    where: { clientId_weekStart: { clientId: client.id, weekStart } },
+    create: { clientId: client.id, weekStart, data: data as object },
+    update: { data: data as object, createdAt: new Date() },
+  })
+  return data
 }
