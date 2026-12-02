@@ -247,7 +247,9 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
     const share = typeCost > 0 ? c.costEur / typeCost : null
     const pct = c.roas !== null && target ? c.roas / target : null
     let light = confirm7(lightOf(pct, s), days, roasOf(addM(cur, prev)), typeTarget14(c.type), s)
-    if (c.costEur <= 0 || (share !== null && share < s.minSpendShare)) light = 'insufficient'
+    // Insuficiente solo si tiene pocas conversiones Y poco peso en su tipo
+    const fewConv = c.conversions < (s.minConversions ?? 0)
+    if (c.costEur <= 0 || (fewConv && share !== null && share < s.minSpendShare)) light = 'insufficient'
     return { ...c, target, pct, share, light }
   }).sort((a, b) => b.costEur - a.costEur)
 

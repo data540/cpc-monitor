@@ -28,7 +28,9 @@ export interface ClientSettings {
   // Semáforo: % del objetivo
   greenAt: number   // ≥ → cumple (1.0)
   amberAt: number   // ≥ → en riesgo (0.9); por debajo → no cumple
-  minSpendShare: number // < → datos insuficientes (0.01 de la inversión de su tipo)
+  // Datos insuficientes: menos de minConversions conversiones Y menos de minSpendShare de la inversión de su tipo
+  minSpendShare: number // 0.01
+  minConversions: number // 10
 }
 
 export const DEFAULT_SETTINGS: ClientSettings = {
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: ClientSettings = {
   greenAt: 1,
   amberAt: 0.9,
   minSpendShare: 0.01,
+  minConversions: 10,
 }
 
 // ── Resultado del importador de Excel ──

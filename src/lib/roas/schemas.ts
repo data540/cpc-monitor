@@ -19,6 +19,7 @@ export const settingsSchema = z.object({
   greenAt: z.number().min(0.5).max(2),
   amberAt: z.number().min(0.3).max(2),
   minSpendShare: z.number().min(0).max(0.5),
+  minConversions: z.number().int().min(0).max(1000),
 }).partial()
 
 export class HttpError extends Error {
