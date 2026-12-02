@@ -67,20 +67,22 @@ const toM = (r: BingRow): RMetrics => ({ cost: r.cost, clicks: r.clicks, impress
 const mondayOf = (d: string) => addDays(d, -((new Date(Date.parse(d)).getUTCDay() + 6) % 7))
 
 // Filas → entrada del motor de análisis (cuentas y campañas con sus ventanas)
-export function buildBingInput(rows: BingRow[], w: { cur: Win; prev: Win; ly: Win; ytd: Win; weeks: Win }, s: ClientSettings) {
+// accountOf: cómo se convierte la columna «cuenta» de la fila en cuenta del análisis (Bing por defecto; Meta usa el país)
+export function buildBingInput(rows: BingRow[], w: { cur: Win; prev: Win; ly: Win; ytd: Win; weeks: Win }, s: ClientSettings,
+  accountOf: (account: string) => AccountInput = name => bingAccount(name, s)) {
   const accounts = new Map<string, AccountInput>()
   const camps = new Map<string, Map<string, CampInput>>()
   const weeks = new Map<string, Map<string, AccountDataInput['weeks'][number]>>()
 
   for (const r of rows) {
-    const acc = accounts.get(r.account) ?? bingAccount(r.account, s)
+    const acc = accounts.get(r.account) ?? accountOf(r.account)
     accounts.set(r.account, acc)
     const m = toM(r)
     const byCamp = camps.get(acc.customerId) ?? new Map<string, CampInput>()
     camps.set(acc.customerId, byCamp)
     let c = byCamp.get(r.campaign)
     if (!c) {
-      c = { id: `${acc.customerId}:${r.campaign}`, name: r.campaign, status: '', channel: 'BING', bidding: null, troas: null,
+      c = { id: `${acc.customerId}:${r.campaign}`, name: r.campaign, status: '', channel: '', bidding: null, troas: null,
         cur: emptyM(), prev: emptyM(), ly: emptyM(), ytd: emptyM(), isShare: null, isLostBudget: null, isLostRank: null }
       byCamp.set(r.campaign, c)
     }
@@ -93,7 +95,7 @@ export function buildBingInput(rows: BingRow[], w: { cur: Win; prev: Win; ly: Wi
       const byWeek = weeks.get(acc.customerId) ?? new Map()
       weeks.set(acc.customerId, byWeek)
       const k = `${r.campaign}|${wk}`
-      const e = byWeek.get(k) ?? { campaignId: c.id, name: r.campaign, channel: 'BING', week: wk, m: emptyM() }
+      const e = byWeek.get(k) ?? { campaignId: c.id, name: r.campaign, channel: '', week: wk, m: emptyM() }
       e.m = addM(e.m, m)
       byWeek.set(k, e)
     }
