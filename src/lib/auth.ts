@@ -42,7 +42,11 @@ export const authOptions: NextAuthOptions = {
               access_token: account.access_token,
               expires_at:   account.expires_at ?? null,
               scope:        account.scope ?? undefined,
-              ...(account.refresh_token ? { refresh_token: account.refresh_token } : {}),
+              // Con un refresh token nuevo, su caducidad también es nueva (Google solo la envía si la app está en modo Testing)
+              ...(account.refresh_token ? {
+                refresh_token: account.refresh_token,
+                refresh_token_expires_in: typeof account.refresh_token_expires_in === 'number' ? account.refresh_token_expires_in : null,
+              } : {}),
             },
             create: {
               userId:            user.id,
