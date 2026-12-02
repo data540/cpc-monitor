@@ -166,6 +166,8 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
   const list = (a: string[]) => a.join(', ')
   const [brand, setBrand] = useState(list(s.brandKeywords))
   const [dgen, setDgen] = useState(list(s.demandGenKeywords))
+  const [gen, setGen] = useState(list(s.genericKeywords ?? []))
+  const [excl, setExcl] = useState(list(s.excludeKeywords ?? []))
   const [am, setAm] = useState(list(s.americasCountries))
   const [green, setGreen] = useState(String(Math.round(s.greenAt * 100)))
   const [amber, setAmber] = useState(String(Math.round(s.amberAt * 100)))
@@ -180,7 +182,7 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
       await api(`/api/roas/clients/${client.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ settings: {
-          brandKeywords: split(brand), demandGenKeywords: split(dgen), americasCountries: split(am),
+          brandKeywords: split(brand), demandGenKeywords: split(dgen), genericKeywords: split(gen), excludeKeywords: split(excl), americasCountries: split(am),
           greenAt: Number(green) / 100, amberAt: Number(amber) / 100, minSpendShare: Number(minShare) / 100,
         } }),
       })
@@ -201,6 +203,8 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {field('Marca: el nombre de la campaña contiene', brand, setBrand, 'Separadas por comas, sin distinguir mayúsculas. El resto de búsqueda cuenta como Genéricas.')}
         {field('Demand Gen: el nombre contiene', dgen, setDgen, 'Además, toda campaña del canal Demand Gen de Google Ads.')}
+        {field('Genéricas siempre: el nombre contiene', gen, setGen, 'Ganan a Marca: toda campaña de rutas es Genéricas aunque lleve MARCA.')}
+        {field('Excluir del análisis: el nombre contiene', excl, setExcl, 'No cuentan en ningún tipo ni en el total (p. ej. AGENCIAS).')}
         {field('Países de América', am, setAm, 'Códigos del nombre de cuenta. ES = España; cualquier otro país = Europa.')}
         <div className="flex gap-3 items-end flex-wrap">
           {field('Verde desde (% objetivo)', green, setGreen, '', 'w-24')}

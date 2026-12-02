@@ -19,6 +19,10 @@ export interface ClientSettings {
   brandKeywords: string[]
   // Palabras que la marcan como Demand Gen (además del canal DEMAND_GEN de la API)
   demandGenKeywords: string[]
+  // Palabras que fuerzan Genéricas aunque el nombre contenga Marca (p. ej. RUTA: toda ruta es genérica)
+  genericKeywords: string[]
+  // Palabras que excluyen la campaña del análisis (no cuenta en ningún tipo ni en el total)
+  excludeKeywords: string[]
   // Códigos de país (del nombre de la cuenta) que cuentan como América; ES = España; resto = Europa
   americasCountries: string[]
   // Semáforo: % del objetivo
@@ -30,6 +34,8 @@ export interface ClientSettings {
 export const DEFAULT_SETTINGS: ClientSettings = {
   brandKeywords: ['MARCA', 'BRAND'],
   demandGenKeywords: ['DEMAND', 'DGEN'],
+  genericKeywords: ['RUTA'],
+  excludeKeywords: ['AGENCIA'],
   // Incluye códigos no ISO usados en los nombres de cuenta (RD = República Dominicana)
   americasCountries: [
     'US', 'CA', 'MX', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'CU', 'DO', 'RD', 'PR', 'HT', 'JM',

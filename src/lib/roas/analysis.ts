@@ -138,6 +138,7 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
   const plan = makePlan(input.plan)
   const year = Number(w.cur.end.slice(0, 4))
   const warnings = [...(input.warnings ?? [])]
+  const excluded = { n: 0, cost: 0 }
 
   // Agregados EUR por grupo
   type Agg = { cur: RMetrics; prev: RMetrics; ly: RMetrics; ytd: RMetrics; n: number }
@@ -173,6 +174,10 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
 
     for (const c of d.campaigns) {
       const type = campaignType(c.name, c.channel, s)
+      if (!type) {
+        if (c.cur.cost > 0 || c.cur.value > 0) { excluded.n++; excluded.cost += toEur(c.cur, rate.cur!).cost }
+        continue
+      }
       const eur = { cur: toEur(c.cur, rate.cur!), prev: toEur(c.prev, rate.prev!), ly: toEur(c.ly, rate.ly!), ytd: toEur(c.ytd, rate.ytd!) }
       for (const a of [total, byType.get(type)!, byMarket.get(acc.market)!]) {
         a.cur = addM(a.cur, eur.cur); a.prev = addM(a.prev, eur.prev); a.ly = addM(a.ly, eur.ly); a.ytd = addM(a.ytd, eur.ytd)
@@ -200,6 +205,7 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
     for (const wr of d.weeks) {
       const meta = names.get(wr.campaignId)
       const type = campaignType(meta?.name ?? wr.name, meta?.channel ?? wr.channel, s)
+      if (!type) continue
       const e = toEur(wr.m, rate.weeks!)
       const a = weekAgg.get(wr.week) ?? { total: emptyM(), MARCA: emptyM(), GENERICAS: emptyM(), DEMAND_GEN: emptyM() }
       a.total = addM(a.total, e)
@@ -207,6 +213,8 @@ export function analyze(input: AnalysisInput): RoasAnalysis {
       weekAgg.set(wr.week, a)
     }
   }
+
+  if (excluded.n) warnings.push(`${excluded.n} campañas excluidas por las reglas del cliente (${(s.excludeKeywords ?? []).join(', ')}): ${Math.round(excluded.cost).toLocaleString('es-ES')} € en el periodo, fuera de tipos y del total.`)
 
   // Objetivos prorrateados
   const wide = { start: w.prev.start, end: w.cur.end } // 14 días para confirmar el rojo a 7 días

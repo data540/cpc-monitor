@@ -27,12 +27,15 @@ const hasWord = (name: string, words: string[]) => {
   return words.some(w => w && n.includes(w.toUpperCase()))
 }
 
-// Demand Gen por canal de la API o por nombre; Marca por nombre; resto Genéricas
+// null = excluida (p. ej. AGENCIAS). Demand Gen por canal o nombre; RUTA fuerza Genéricas;
+// Marca por nombre; resto Genéricas
 export function campaignType(
   name: string, channelType: string | null | undefined,
-  s: Pick<ClientSettings, 'brandKeywords' | 'demandGenKeywords'>,
-): CampaignType {
+  s: Pick<ClientSettings, 'brandKeywords' | 'demandGenKeywords'> & Partial<Pick<ClientSettings, 'genericKeywords' | 'excludeKeywords'>>,
+): CampaignType | null {
+  if (hasWord(name, s.excludeKeywords ?? [])) return null
   if (channelType === 'DEMAND_GEN' || hasWord(name, s.demandGenKeywords)) return 'DEMAND_GEN'
+  if (hasWord(name, s.genericKeywords ?? [])) return 'GENERICAS'
   if (hasWord(name, s.brandKeywords)) return 'MARCA'
   return 'GENERICAS'
 }
