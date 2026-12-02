@@ -31,6 +31,8 @@ export interface ClientSettings {
   // Datos insuficientes: menos de minConversions conversiones Y menos de minSpendShare de la inversión de su tipo
   minSpendShare: number // 0.01
   minConversions: number // 10
+  // Hoja de Google con los datos de Bing (enlace o ID), compartida con la cuenta de servicio
+  bingSheet?: string
 }
 
 export const DEFAULT_SETTINGS: ClientSettings = {

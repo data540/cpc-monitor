@@ -173,6 +173,7 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
   const [amber, setAmber] = useState(String(Math.round(s.amberAt * 100)))
   const [minShare, setMinShare] = useState(String(s.minSpendShare * 100))
   const [minConv, setMinConv] = useState(String(s.minConversions ?? 10))
+  const [bing, setBing] = useState(s.bingSheet ?? '')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const split = (v: string) => v.split(',').map(x => x.trim()).filter(Boolean)
@@ -184,7 +185,7 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ settings: {
           brandKeywords: split(brand), demandGenKeywords: split(dgen), genericKeywords: split(gen), excludeKeywords: split(excl), americasCountries: split(am),
-          greenAt: Number(green) / 100, amberAt: Number(amber) / 100, minSpendShare: Number(minShare) / 100, minConversions: Math.round(Number(minConv)),
+          greenAt: Number(green) / 100, amberAt: Number(amber) / 100, minSpendShare: Number(minShare) / 100, minConversions: Math.round(Number(minConv)), bingSheet: bing.trim(),
         } }),
       })
       setMsg('Guardado'); onSaved()
@@ -206,6 +207,7 @@ function RulesEditor({ client, onSaved }: { client: ClientDetail; onSaved: () =>
         {field('Demand Gen: el nombre contiene', dgen, setDgen, 'Además, toda campaña del canal Demand Gen de Google Ads.')}
         {field('Genéricas siempre: el nombre contiene', gen, setGen, 'Ganan a Marca: toda campaña de rutas es Genéricas aunque lleve MARCA.')}
         {field('Excluir del análisis: el nombre contiene', excl, setExcl, 'No cuentan en ningún tipo ni en el total (p. ej. AGENCIAS).')}
+        {field('Hoja de Bing (enlace de Google Sheets)', bing, setBing, 'Compártela como Lector con la cuenta de servicio de la app. Vacío = sin Bing.')}
         {field('Países de América', am, setAm, 'Códigos del nombre de cuenta. ES = España; cualquier otro país = Europa.')}
         <div className="flex gap-3 items-end flex-wrap">
           {field('Verde desde (% objetivo)', green, setGreen, '', 'w-24')}
