@@ -8,6 +8,7 @@ import {
 } from 'recharts'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { CampaignMetrics } from '@/types'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 interface Props {
   user: { id: string; name?: string; email?: string; image?: string }
@@ -197,6 +198,7 @@ export function RoasTrackerClient({ user }: Props) {
           <div className="px-6 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="num text-sm font-bold text-text-primary tracking-widest">ROAS_TRACKER</span>
+              <GuideButton />
               {selectedIds.length > 0 && <span className="num text-xs text-text-tertiary">{selectedIds.length === 1 ? `#${selectedIds[0]}` : `${selectedIds.length} cuentas`}</span>}
             </div>
             <div className="flex items-center gap-3">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 interface CpcConfig { campaignName: string; cpcCeiling: number }
 
@@ -56,6 +57,7 @@ export default function ConfigPage() {
           <span className="num text-sm font-medium tracking-wider uppercase text-text-primary">
             Configuración de techos CPC
           </span>
+          <GuideButton />
         </div>
       </header>
 

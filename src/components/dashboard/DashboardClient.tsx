@@ -8,6 +8,7 @@ import { CampaignDetailView } from './CampaignDetailView'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { CampaignMetrics } from '@/types'
 import { useAccountContext } from '@/contexts/AccountContext'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 interface Props {
   user: { id: string; name?: string; email?: string; image?: string }
@@ -180,6 +181,7 @@ export function DashboardClient({ user }: Props) {
               <div className="px-6 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <span className="num text-sm font-bold text-text-primary tracking-widest">AD_MONITOR</span>
+                  <GuideButton />
                   {selectedIds.length > 0 && (
                     <span className="num text-xs text-text-tertiary">
                       {selectedIds.length === 1 ? `#${selectedIds[0]}` : `${selectedIds.length} cuentas`}

@@ -9,6 +9,7 @@ import { runRoasRules } from '@/lib/roas/rules'
 import type { ClientSummary, RoasAnalysis } from '@/lib/roas/types'
 import { isCpaStrategy } from '@/lib/cpa/metrics'
 import type { CpaOverview } from '@/lib/cpa/types'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 interface Props {
   user: { id: string; name?: string; email?: string; image?: string }
@@ -216,7 +217,10 @@ export function AlertsClient({ user }: Props) {
         <div className="flex items-center justify-between">
           <div>
             <p className="num text-[10px] text-text-tertiary tracking-[0.2em] uppercase mb-1">System › Alertas</p>
-            <h1 className="num text-xl font-bold text-text-primary tracking-wide">Alertas</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="num text-xl font-bold text-text-primary tracking-wide">Alertas</h1>
+              <GuideButton />
+            </div>
           </div>
           {lastUpdate && (
             <p className="num text-[10px] text-text-tertiary tracking-wider">

@@ -1,5 +1,6 @@
 'use client'
 
+import { GuideButton } from '@/components/guia/GuideButton'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useAccountContext } from '@/contexts/AccountContext'
 import { AppSidebar } from '@/components/layout/AppSidebar'
@@ -181,7 +182,10 @@ export function AuditClient() {
       <main className="ml-[240px] flex-1 overflow-y-auto px-8 py-8 space-y-6">
         <div>
           <p className="num text-[10px] text-text-tertiary tracking-[0.2em] uppercase mb-1">System › Audit</p>
-          <h1 className="num text-xl font-bold text-text-primary tracking-wide">Auditoría de cuentas</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="num text-xl font-bold text-text-primary tracking-wide">Auditoría de cuentas</h1>
+            <GuideButton />
+          </div>
           <p className="text-xs text-text-secondary mt-1">
             Análisis experto de la configuración y el rendimiento: lo que está bien, lo que está mal y recomendaciones priorizadas.
           </p>

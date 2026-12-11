@@ -214,7 +214,7 @@ function AccountSelector() {
 // ── Sidebar ───────────────────────────────────────────────────
 
 export interface AppSidebarProps {
-  activeSection: 'overview' | 'is-monitor' | 'cpc-analysis' | 'cpa-analysis' | 'roas-analysis' | 'roas-tracker' | 'alerts' | 'reports' | 'audit' | 'config'
+  activeSection: 'overview' | 'is-monitor' | 'cpc-analysis' | 'cpa-analysis' | 'roas-analysis' | 'roas-tracker' | 'alerts' | 'reports' | 'audit' | 'config' | 'guia'
   lastUpdate:    Date | null
   loading:       boolean
   onRefresh:     () => void
@@ -262,6 +262,7 @@ export function AppSidebar({
         <NavItem icon="🔔" label="Alerts"  active={activeSection === 'alerts'}  href="/dashboard/alerts" />
         <NavItem icon="📅" label="Reports" active={activeSection === 'reports'} href="/dashboard/reports" />
         <NavItem icon="🔍" label="Audit"   active={activeSection === 'audit'}   href="/dashboard/audit" />
+        <NavItem icon="📖" label="Guía"    active={activeSection === 'guia'}    href="/dashboard/guia" />
         <NavItem icon="⚙"  label="Config"  active={activeSection === 'config'}  href="/dashboard/config" />
 
         {/* Account selector */}
@@ -290,15 +291,14 @@ export function AppSidebar({
           >
             Cerrar sesión
           </button>
-          <a
-            href="/help.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Ayuda — Guía de la aplicación"
+          <Link
+            href="/dashboard/guia"
+            title="Guía de la aplicación"
+            aria-label="Abrir la guía de la aplicación"
             className="w-7 h-7 rounded-full border-2 border-cyan-DEFAULT/60 text-cyan-DEFAULT bg-cyan-DEFAULT/10 hover:bg-cyan-DEFAULT/25 hover:border-cyan-DEFAULT transition-all flex items-center justify-center num text-[13px] font-bold flex-shrink-0 shadow-[0_0_8px_rgba(0,200,200,0.3)]"
           >
             ?
-          </a>
+          </Link>
         </div>
       </div>
     </aside>

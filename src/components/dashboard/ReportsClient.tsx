@@ -8,6 +8,7 @@ import {
 } from 'recharts'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { CampaignMetrics } from '@/types'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 interface Props {
   user: { id: string; name?: string; email?: string; image?: string }
@@ -196,7 +197,10 @@ export function ReportsClient({ user }: Props) {
         <div className="flex items-center justify-between">
           <div>
             <p className="num text-[10px] text-text-tertiary tracking-[0.2em] uppercase mb-1">System › Reportes</p>
-            <h1 className="num text-xl font-bold text-text-primary tracking-wide">Reportes</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="num text-xl font-bold text-text-primary tracking-wide">Reportes</h1>
+              <GuideButton />
+            </div>
           </div>
           {lastUpdate && (
             <p className="num text-[10px] text-text-tertiary tracking-wider">

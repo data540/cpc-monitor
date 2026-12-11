@@ -13,3 +13,7 @@ tsconfig.tsbuildinfo
 # Notas y planes internos (contienen datos de clientes; no publicar)
 brainstorms/
 docs/plans/
+
+# Grabación de vídeos de la guía (temporales y caché de voz)
+scripts/guia/.tmp
+scripts/guia/.cache

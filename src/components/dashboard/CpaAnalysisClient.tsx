@@ -1,5 +1,6 @@
 'use client'
 
+import { GuideButton } from '@/components/guia/GuideButton'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAccountContext } from '@/contexts/AccountContext'
 import { AppSidebar } from '@/components/layout/AppSidebar'
@@ -486,7 +487,10 @@ export function CpaAnalysisClient() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <p className="num text-[11px] text-text-soft tracking-[0.2em] uppercase mb-1">Análisis › CPA</p>
-            <h1 className="num text-xl font-bold text-text-primary tracking-wide">CPA Analysis</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="num text-xl font-bold text-text-primary tracking-wide">CPA Analysis</h1>
+              <GuideButton />
+            </div>
             {firstOverview && (
               <p className="num text-[11px] text-text-soft mt-1">
                 {firstOverview.period.start} → {firstOverview.period.end} · comparado con {firstOverview.prevPeriod.start} → {firstOverview.prevPeriod.end}

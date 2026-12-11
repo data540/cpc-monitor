@@ -16,6 +16,7 @@ import { AiTab, type AiResult } from './roas/AiTab'
 import { HistoryTab } from './roas/HistoryTab'
 import { useModelChoice } from './ModelPicker'
 import { Card, Empty, Seg, api } from './roas/ui'
+import { GuideButton } from '@/components/guia/GuideButton'
 
 type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'ia' | 'historial' | 'objetivos' | 'config'
 const TABS: { id: Tab; label: string }[] = [
@@ -163,7 +164,10 @@ export function RoasAnalysisClient() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <p className="num text-[11px] text-text-soft tracking-[0.2em] uppercase mb-1">Análisis › ROAS</p>
-            <h1 className="num text-xl font-bold text-text-primary tracking-wide">ROAS Analysis</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="num text-xl font-bold text-text-primary tracking-wide">ROAS Analysis</h1>
+              <GuideButton />
+            </div>
             {isAnalysisTab && current ? (
               <p className="num text-[11px] text-text-soft mt-1">
                 {fmtDate(current.windows.cur.start)} → {fmtDate(current.windows.cur.end)} · vs {fmtDate(current.windows.prev.start)} → {fmtDate(current.windows.prev.end)} y mismo periodo de {current.year - 1}

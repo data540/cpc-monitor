@@ -600,10 +600,11 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                 >
                   {/* Checkbox */}
                   <td className="px-3 py-2.5 border-r border-[#161616]" onClick={e => { e.stopPropagation(); toggleOne(m.campaignId) }}>
+                    {/* Solo la celda cambia la selección: con onChange también, el clic en la casilla la marcaba y desmarcaba a la vez */}
                     <input
                       type="checkbox"
                       checked={isSelected}
-                      onChange={() => toggleOne(m.campaignId)}
+                      readOnly
                       className="accent-cyan-DEFAULT cursor-pointer"
                     />
                   </td>
