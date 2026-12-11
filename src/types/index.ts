@@ -10,6 +10,7 @@ export interface GoogleAdsAccount {
 
 export interface CampaignMetrics {
   campaignId:              string
+  customerId?:             string          // cuenta de Google Ads a la que pertenece (la pone el cliente al cargar)
   campaignName:            string
   cpcCeiling:              number | null   // EUR — null si no hay límite
   avgCpc:                  number          // EUR

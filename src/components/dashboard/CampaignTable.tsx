@@ -218,26 +218,39 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
       return
     }
     const selectedMetrics = metrics.filter(m => selected.has(m.campaignId))
-    setSending(true); setSendResult(null)
-    try {
-      const res = await fetch('/api/campaigns/bulk-update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerId,
-          campaigns: selectedMetrics.map(m => ({ campaignName: m.campaignName, newCpcCeiling: ceiling })),
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Error')
-      setSendResult(`✓ ${data.updated} campaña${data.updated !== 1 ? 's' : ''} actualizadas${data.mode ? ` (${data.mode})` : ''}`)
-      setSelected(new Set()); setNewCpc('')
-      onRefresh?.()
-    } catch (e: any) {
-      setSendResult(`Error: ${e.message}`)
-    } finally {
-      setSending(false)
+    // Una petición por cuenta: con varias cuentas marcadas, cada campaña va a la suya
+    const byAccount = new Map<string, CampaignMetrics[]>()
+    for (const m of selectedMetrics) {
+      const cid = m.customerId ?? customerId
+      byAccount.set(cid, [...(byAccount.get(cid) ?? []), m])
     }
+    setSending(true); setSendResult(null)
+    let updated = 0
+    const modes = new Set<string>()
+    const errors: string[] = []
+    await Promise.all(Array.from(byAccount, async ([cid, list]) => {
+      try {
+        const res = await fetch('/api/campaigns/bulk-update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: cid,
+            campaigns: list.map(m => ({ campaignName: m.campaignName, newCpcCeiling: ceiling })),
+          }),
+        })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error ?? 'Error')
+        updated += data.updated ?? 0
+        if (data.mode) modes.add(data.mode)
+      } catch (e: any) {
+        errors.push(byAccount.size > 1 ? `${cid}: ${e.message}` : e.message)
+      }
+    }))
+    const ok = `✓ ${updated} campaña${updated !== 1 ? 's' : ''} actualizadas${modes.size ? ` (${Array.from(modes).join(', ')})` : ''}`
+    setSendResult(errors.length ? `${updated ? ok + ' · ' : ''}Error: ${errors.join(' · ')}` : ok)
+    if (!errors.length) { setSelected(new Set()); setNewCpc('') }
+    if (updated) onRefresh?.()
+    setSending(false)
   }
 
   // ── Resize de columnas ───────────────────────────────────────
@@ -364,7 +377,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
           </div>
         </div>
         {sendResult && (
-          <p className={clsx('num text-xs mt-1 px-1', sendResult.startsWith('✓') ? 'text-green-DEFAULT' : 'text-red-DEFAULT')}>
+          <p className={clsx('num text-xs mt-1 px-1', sendResult.startsWith('✓') && !sendResult.includes('Error') ? 'text-green-DEFAULT' : 'text-red-DEFAULT')}>
             {sendResult}
           </p>
         )}

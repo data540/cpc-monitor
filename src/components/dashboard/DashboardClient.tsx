@@ -113,7 +113,8 @@ export function DashboardClient({ user }: Props) {
             throw new Error(data.error ?? 'Error desconocido')
           }
           if (typeof data.numDays === 'number') setNumDays(data.numDays)
-          return data.metrics as CampaignMetrics[]
+          // Cada campaña lleva su cuenta: con varias cuentas marcadas, los cambios van a la correcta
+          return (data.metrics as CampaignMetrics[]).map(m => ({ ...m, customerId: normalizeCustomerId(cid) }))
         })
       )
       setMetrics(results.flat())
@@ -169,7 +170,7 @@ export function DashboardClient({ user }: Props) {
         {selectedCampaign ? (
           <CampaignDetailView
             campaign={selectedCampaign}
-            customerId={selectedIds[0] ?? ''}
+            customerId={selectedCampaign.customerId ?? selectedIds[0] ?? ''}
             onBack={() => setSelectedCampaign(null)}
           />
         ) : (
