@@ -1,0 +1,27 @@
+{
+  "_ayuda": "Cómo debe sonar cada término en la voz de los vídeos. Solo cambia el texto que se envía a Fish Audio; la guía escrita no se toca. Se busca la palabra entera, sin distinguir mayúsculas (las siglas solo en mayúsculas), y primero los términos más largos. Escribe el valor tal como se leería en español. Para probar: node scripts/guia/muestra.mjs \"frase\". Para regenerar: npm run guia -- <vídeo>.",
+
+  "_seccion_app": "--- App y menú ---",
+  "CPC Monitor": "ce pe ce mónitor",
+  "Overview": "óuverviu",
+  "Analytics": "anelítics",
+  "System": "sístem",
+  "Audit": "ódit",
+
+  "_seccion_plataformas": "--- Plataformas ---",
+  "Google Ads": "gúgol ads",
+  "Google": "gúgol",
+  "Bing": "bing",
+  "Meta": "meta",
+  "Demand Gen": "dimánd yen",
+  "Excel": "éxcel",
+
+  "_seccion_siglas": "--- Siglas ---",
+  "ROAS": "róas",
+  "CPA": "ce pe a",
+  "CPC": "ce pe ce",
+  "IA": "i a",
+  "CSV": "ce ese uve",
+  "TXT": "te equis te",
+  "HTML": "hache te eme ele"
+}
