@@ -138,7 +138,7 @@ function ImportTargets({ clientId, onSaved, onPending }: { clientId: string; onS
             className="num text-[12px] text-text-soft file:mr-3 file:px-3 file:py-2 file:rounded-md file:border file:border-bg-line file:bg-bg-surface file:text-text-primary" />
           <Btn onClick={() => send(false)} disabled={!file || busy}>{busy && !preview ? 'Leyendo…' : 'Vista previa'}</Btn>
         </div>
-        <p className="num text-[11px] text-text-soft">Formato Air Europa: pestañas "ROAS" (plan mensual por tipo), "CR" (clics), "Objetivos ROAS" (mercados) y "META y BING". Guardar crea una versión nueva; las anteriores se pueden restaurar.</p>
+        <p className="num text-[11px] text-text-soft">Formato del Excel: pestañas "ROAS" (plan mensual por tipo), "CR" (clics), "Objetivos ROAS" (mercados) y "META y BING". Guardar crea una versión nueva; las anteriores se pueden restaurar.</p>
         {error && <p className="num text-[12px] text-red-DEFAULT">{error}</p>}
         {preview && (
           <div className="space-y-3 pt-2">
