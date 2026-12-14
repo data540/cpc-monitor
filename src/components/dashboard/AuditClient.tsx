@@ -281,7 +281,7 @@ export function AuditClient() {
             <button
               onClick={run}
               disabled={running || targetIds.length === 0}
-              className="mt-auto num text-[12px] font-bold w-full py-2.5 rounded bg-cyan-DEFAULT text-bg-base hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed tracking-wider"
+              className="mt-auto num text-[12px] font-bold w-full py-2.5 rounded bg-cyan-DEFAULT text-white hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed tracking-wider"
             >
               {running ? `AUDITANDO… ${doneCount}/${total}` : 'GENERAR AUDITORÍA'}
             </button>
