@@ -71,7 +71,7 @@ export function TargetsView({ annual, markets, channels, monthly }: {
           ) : <p className="num text-[12px] text-text-soft">Sin objetivos por mercado.</p>}
         </Card>
 
-        <Card title="Meta y Bing (fase 2)">
+        <Card title="Meta y Bing">
           {cYears.length ? (
             <table className="w-full num text-[12px]">
               <thead><tr className="text-text-soft text-[10px] tracking-widest uppercase border-b border-bg-border">
@@ -89,7 +89,7 @@ export function TargetsView({ annual, markets, channels, monthly }: {
               })}</tbody>
             </table>
           ) : <p className="num text-[12px] text-text-soft">Sin objetivos de Meta ni Bing.</p>}
-          <p className="num text-[11px] text-text-soft mt-2">Guardados para cuando se conecten Meta Ads y Microsoft Ads; aún no se analizan.</p>
+          <p className="num text-[11px] text-text-soft mt-2">Se comparan con el ROAS real en el análisis: Bing desde su hoja de Google Sheets y Meta desde su tabla de BigQuery (se configuran en Reglas y umbrales).</p>
         </Card>
       </div>
 
