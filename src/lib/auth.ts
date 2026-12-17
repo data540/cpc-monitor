@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
             'https://www.googleapis.com/auth/adwords',
           ].join(' '),
           access_type: 'offline',
-          prompt:      'consent',
+          prompt:      'select_account consent', // elegir cuenta siempre: si no, Google sigue con la única sesión abierta del navegador
         },
       },
     }),
