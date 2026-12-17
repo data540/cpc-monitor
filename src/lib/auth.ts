@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth'
 import GoogleProvider from 'next-auth/providers/google'
 import { PrismaAdapter } from '@next-auth/prisma-adapter'
 import { prisma } from '@/lib/prisma'
+import { isEmailAllowed } from '@/lib/allowed-email'
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -27,7 +28,10 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
+      // Antes de crear el usuario o guardar nada. Con false, NextAuth vuelve a /login?error=AccessDenied
+      if (!isEmailAllowed(user?.email) || (profile as any)?.email_verified === false) return false
+
       // Persistir/actualizar tokens en BD — el PrismaAdapter no los refresca en logins sucesivos
       // Un login sin el permiso de Google Ads no debe pisar un permiso ya guardado
       const hasAds = account?.scope?.includes('auth/adwords')
@@ -76,6 +80,9 @@ export const authOptions: NextAuthOptions = {
       return baseUrl + '/dashboard'
     },
     async jwt({ token, user, account }) {
+      // Las sesiones ya abiertas también se cierran si el correo deja de estar permitido:
+      // al lanzar un error, NextAuth borra la cookie y trata al usuario como no identificado
+      if (!isEmailAllowed(user?.email ?? token.email)) throw new Error('Correo sin acceso a la app')
       if (user) token.id = user.id
       if (account) {
         token.accessToken  = account.access_token
@@ -94,6 +101,7 @@ export const authOptions: NextAuthOptions = {
 
   pages: {
     signIn: '/login',
+    error:  '/login',
   },
 
   session: {

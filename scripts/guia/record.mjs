@@ -6,7 +6,7 @@
 //
 // Necesita la app arrancada (npm run dev → http://localhost:3005), Chrome y ffmpeg/ffprobe en el PATH.
 // No usa Google Ads, la IA ni la base de datos: el navegador recibe una sesión de prueba firmada con
-// NEXTAUTH_SECRET y las llamadas a /api/* (salvo /api/auth) se responden con scripts/guia/demo/api.ts.
+// NEXTAUTH_SECRET (su correo, paid@viajesaurora.test, debe estar en ALLOWED_EMAILS de .env.local) y las llamadas a /api/* (salvo /api/auth) se responden con scripts/guia/demo/api.ts.
 //
 // Narración: cada línea `**Voz:** «…»` del markdown de la guía (docs/guia), en orden.
 // Acciones: scripts/guia/scenes/<id>.mjs, una función por línea Voz.
