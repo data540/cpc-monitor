@@ -5,19 +5,20 @@ titulo: ROAS Analysis · Leer el análisis
 seccion: roas-analysis
 video: /guia/05-roas-analisis.mp4
 duracion: ~2 min
-actualizado: 2026-12-11
+actualizado: 2026-12-17
 ---
 
 # Leer el análisis
 
 ## Para qué sirve
-Saber si el cliente va en objetivo de ROAS en el periodo elegido, dónde falla (tipo, mercado, campaña) y por qué (tasa de conversión, valor por conversión o CPC). Son las pestañas **Resumen**, **Tipos y mercados** y **Campañas**.
+Saber si el cliente va en objetivo de ROAS en el periodo elegido, dónde falla (tipo, mercado, campaña) y por qué (tasa de conversión, valor por conversión o CPC). Son las pestañas **Resumen**, **Tipos y mercados**, **Campañas** y **Desperdicio**.
 
 ## Qué ves en pantalla
 - **Resumen**: tarjetas de **Total**, **Marca**, **Genéricas** y **Demand Gen**, y debajo **España**, **Europa** y **América**. Cada tarjeta tiene el ROAS, el objetivo (**obj.**), el % del objetivo, el estado (**Cumple**, **En riesgo**, **No cumple**, **Datos insuficientes** o **Sin objetivo**), la variación **vs anterior** y **vs año ant.**, la inversión y el valor. Después, **Acumulado** del año y **ROAS semanal total vs objetivo (12 semanas)**.
 - **N aviso(s) del análisis** (desplegable, arriba): avisos sobre los datos, por ejemplo campañas excluidas o cuentas sin acceso.
 - **Tipos y mercados**: **ROAS por tipo × mercado** y **Qué explica el ROAS: tasa de conversión × valor por conversión ÷ CPC**.
 - **Campañas**: tabla de todas las campañas con su estado y métricas.
+- **Desperdicio**: términos de búsqueda y palabras clave de una cuenta, con su ROAS en la última columna.
 
 ## Tarea: ver si el cliente va en objetivo
 1. Elige el cliente, el canal y el periodo (**30 d** es lo habitual para una revisión).
@@ -43,12 +44,19 @@ Saber si el cliente va en objetivo de ROAS en el periodo elegido, dónde falla (
    - **Cuota impr.**, **Perd. presup.** y **Perd. ranking**: si pierde impresiones y por qué.
    - **tROAS Google**: el ROAS objetivo puesto en la puja de Google Ads, para compararlo con el del Excel.
 
+## Tarea: encontrar palabras clave con ROAS bajo
+1. Abre **Desperdicio** y elige la cuenta y, si quieres, las campañas. Solo salen las campañas que entran en el análisis del cliente.
+2. Elige **Términos de búsqueda** o **Palabras clave** y ordena por **ROAS**. En ámbar salen los que están por debajo del objetivo de su campaña; al pasar el ratón ves el valor de conversión y el objetivo.
+3. En rojo salen los que han gastado al menos 2 veces el CPA de referencia sin conversiones. Puedes copiarlos como negativas o exportarlos; el **CSV** añade el valor de conversión, el ROAS y el ROAS objetivo.
+
+Paso a paso y vídeo: [Desperdicio](../03-cpc-analysis/desperdicio.md).
+
 ## Tarea: cambiar de canal (Google Ads, Bing y Meta)
 1. Arriba a la derecha, pulsa **Bing** o **Meta** (solo salen si el cliente los tiene configurados; ver [Configurar un cliente](configurar-cliente.md#tarea-conectar-bing-y-meta)).
 2. **Resumen**, **Tipos y mercados** y **Campañas** funcionan igual, con estas diferencias:
    - **Bing** se lee de la hoja de Google del cliente. Solo tiene objetivo anual de canal: los mercados se comparan con él y los tipos y campañas salen **Sin objetivo**.
    - **Meta** se lee de BigQuery y solo cuenta las campañas de la categoría Venta (no los boosts orgánicos). La cuenta factura en USD y se pasa a EUR con el tipo medio del BCE. No tiene tipos de campaña; mercados y campañas se comparan con el objetivo del canal.
-3. **Camino al objetivo**, **Alertas** y **Análisis IA** de momento solo funcionan con Google Ads.
+3. **Desperdicio**, **Camino al objetivo**, **Alertas** y **Análisis IA** de momento solo funcionan con Google Ads.
 
 **Errores frecuentes:**
 - **«La hoja de Bing llega hasta el…»** o **«La tabla de Meta llega hasta el…»** en los avisos: los últimos días todavía no están cargados en la fuente; cuentan como sin datos.

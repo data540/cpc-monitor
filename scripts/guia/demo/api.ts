@@ -166,8 +166,39 @@ const cpaSegments = (customerId: string): CpaSegments => ({
   unavailable: [],
 })
 const W = (kind: 'keyword' | 'term', text: string, matchType: string, campaign: string, cost: number, conv: number, status: string) =>
-  ({ kind, text, matchType, campaign, adGroup: 'General', status, cost, clicks: Math.round(cost / 0.85), impressions: Math.round(cost * 14), conversions: conv })
-const cpaWaste = (customerId: string): CpaWaste => ({
+  ({ kind, text, matchType, campaign, adGroup: 'General', status, cost, clicks: Math.round(cost / 0.85), impressions: Math.round(cost * 14), conversions: conv, value: conv * 410 })
+// Cuentas de venta (CPC y ROAS Analysis): CPC y valor de conversión variados, con campañas de la demo de ROAS
+const SW = (kind: 'keyword' | 'term', text: string, matchType: string, campaign: string, cost: number, clicks: number, conversions: number, value: number, status: string) =>
+  ({ kind, text, matchType, campaign, adGroup: 'General', status, cost, clicks, impressions: clicks * 13, conversions, value })
+const salesWaste = (customerId: string): CpaWaste => {
+  const c = COUNTRY_OF(customerId)
+  const terms = [
+    SW('term', 'vuelos baratos', 'NEAR_EXACT', `${c} | GEN | Vuelos baratos`, 2140, 2610, 52, 11200, 'NONE'),
+    SW('term', 'viajes aurora', 'EXACT', `${c} | MARCA | Exact`, 1480, 3440, 121, 23800, 'ADDED'),
+    SW('term', 'escapadas fin de semana', 'PHRASE', `${c} | GEN | Escapadas`, 890, 1310, 24, 6900, 'ADDED'),
+    SW('term', 'hoteles en parís baratos', 'BROAD', `${c} | GEN | Hoteles + vuelo`, 640, 410, 9, 2100, 'NONE'),
+    SW('term', 'vuelos madrid roma', 'EXACT', `${c} | GEN | RUTA Capital`, 520, 870, 15, 4300, 'ADDED'),
+    SW('term', 'seguro de viaje', 'BROAD', `${c} | GEN | Hoteles + vuelo`, 430, 230, 0, 0, 'NONE'),
+    SW('term', 'estado del vuelo', 'BROAD', `${c} | GEN | Vuelos baratos`, 380, 520, 0, 0, 'NONE'),
+    SW('term', 'trabajo de azafata', 'BROAD', `${c} | GEN | Vuelos baratos`, 290, 240, 0, 0, 'NONE'),
+    SW('term', 'maletas de cabina', 'BROAD', `${c} | GEN | Escapadas`, 240, 150, 0, 0, 'NONE'),
+    SW('term', 'sorteo viaje gratis', 'BROAD', `${c} | GEN | Escapadas`, 180, 260, 0, 0, 'NONE'),
+  ]
+  const keywords = [
+    SW('keyword', 'vuelos baratos', 'PHRASE', `${c} | GEN | Vuelos baratos`, 3100, 3700, 61, 15800, 'ENABLED'),
+    SW('keyword', 'viajes aurora', 'EXACT', `${c} | MARCA | Exact`, 1620, 3790, 133, 26100, 'ENABLED'),
+    SW('keyword', 'escapadas', 'PHRASE', `${c} | GEN | Escapadas`, 1310, 1720, 24, 6900, 'ENABLED'),
+    SW('keyword', 'hotel más vuelo', 'BROAD', `${c} | GEN | Hoteles + vuelo`, 1070, 640, 9, 2100, 'ENABLED'),
+    SW('keyword', 'equipaje de mano', 'BROAD', `${c} | GEN | Escapadas`, 260, 170, 0, 0, 'ENABLED'),
+    SW('keyword', 'empleo en aerolíneas', 'BROAD', `${c} | GEN | Vuelos baratos`, 210, 180, 0, 0, 'PAUSED'),
+  ]
+  const sum = (rows: { cost: number; conversions: number }[], noConv = false) => rows.reduce((s, r) => s + (noConv && r.conversions ? 0 : r.cost), 0)
+  return {
+    customerId, keywords, terms, unavailable: [],
+    totals: { keywordCost: sum(keywords), keywordCostNoConv: sum(keywords, true), termCost: sum(terms), termCostNoConv: sum(terms, true) },
+  }
+}
+const cpaWaste = (customerId: string): CpaWaste => customerId !== '4810020004' ? salesWaste(customerId) : ({
   customerId,
   keywords: [W('keyword', 'viajes baratos', 'BROAD', 'Search - Genérico viajes', 640, 0, 'ENABLED'), W('keyword', 'ofertas de viajes', 'PHRASE', 'Search - Genérico viajes', 410, 0, 'ENABLED'),
     W('keyword', 'viaje a medida japón', 'EXACT', 'Search - Viajes a medida', 520, 19, 'ENABLED')],

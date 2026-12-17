@@ -53,6 +53,8 @@ Todas las tablas se ordenan con clic en la cabecera.
 
 Las exportaciones respetan los filtros y el orden de la tabla, sin el límite de filas de la pantalla.
 
+La misma pestaña está en CPC Analysis y ROAS Analysis, con su métrica en la última columna: [Desperdicio](../03-cpc-analysis/desperdicio.md).
+
 ## Tarea: simular un cambio de CPA objetivo o presupuesto
 1. Abre **Simulador** y elige en **Simulación de Google** la campaña y el tipo (**CPA objetivo** o **Presupuesto**).
 2. En **Escenarios**, cada fila es un valor posible con su **Coste**, **Conversiones**, **CPA resultante**, **Δ conv.**, **Δ coste** y **CPA marginal**. La fila marcada *actual* es la de hoy.

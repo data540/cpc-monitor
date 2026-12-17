@@ -36,6 +36,7 @@ const TITLE_MS = 2500; // title card before the first scene
 export const VIDEOS = {
   '00-primeros-pasos': '00-inicio/primeros-pasos.md',
   '01-overview': '01-overview/overview.md',
+  '03-desperdicio': '03-cpc-analysis/desperdicio.md',
   '04-cpa-analysis': '04-cpa-analysis/cpa-analysis.md',
   '05-roas-configurar': '05-roas-analysis/configurar-cliente.md',
   '05-roas-analisis': '05-roas-analysis/leer-el-analisis.md',

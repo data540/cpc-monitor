@@ -436,14 +436,14 @@ export async function collectWaste(ctx: CollectCtx, days: number, campaignIds?: 
     gaql('Palabras clave', `
       SELECT campaign.name, campaign.status, ad_group.name, ad_group.status,
         ad_group_criterion.keyword.text, ad_group_criterion.keyword.match_type, ad_group_criterion.status,
-        metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions
+        metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions, metrics.conversions_value
       FROM keyword_view
       WHERE ${where} AND metrics.cost_micros > 0
       ORDER BY metrics.cost_micros DESC
       LIMIT 500`),
     gaql('Términos de búsqueda', `
       SELECT search_term_view.search_term, search_term_view.status, segments.search_term_match_type, campaign.name, ad_group.name,
-        metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions
+        metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions, metrics.conversions_value
       FROM search_term_view
       WHERE ${where} AND metrics.cost_micros > 0
       ORDER BY metrics.cost_micros DESC
@@ -456,6 +456,7 @@ export async function collectWaste(ctx: CollectCtx, days: number, campaignIds?: 
     campaign: r.campaign?.name ?? '', adGroup: r.adGroup?.name ?? null, status: keywordStatus(r),
     cost: r2(money(r.metrics?.costMicros)), clicks: num(r.metrics?.clicks),
     impressions: num(r.metrics?.impressions), conversions: r2(num(r.metrics?.conversions)),
+    value: r2(num(r.metrics?.conversionsValue)),
   }))
 
   // Un término puede aparecer en varias filas (tipo de concordancia): se agrupa
@@ -464,12 +465,13 @@ export async function collectWaste(ctx: CollectCtx, days: number, campaignIds?: 
     const text = r.searchTermView?.searchTerm ?? ''
     const k = `${text}|${r.campaign?.name}|${r.adGroup?.name}`
     const t = termAcc.get(k) ?? { kind: 'term', text, matchType: r.segments?.searchTermMatchType ?? null,
-      campaign: r.campaign?.name ?? '', adGroup: r.adGroup?.name ?? null, status: r.searchTermView?.status ?? null, cost: 0, clicks: 0, impressions: 0, conversions: 0 }
+      campaign: r.campaign?.name ?? '', adGroup: r.adGroup?.name ?? null, status: r.searchTermView?.status ?? null, cost: 0, clicks: 0, impressions: 0, conversions: 0, value: 0 }
     t.cost += money(r.metrics?.costMicros); t.clicks += num(r.metrics?.clicks)
     t.impressions += num(r.metrics?.impressions); t.conversions += num(r.metrics?.conversions)
+    t.value += num(r.metrics?.conversionsValue)
     termAcc.set(k, t)
   }
-  const terms = [...termAcc.values()].map(t => ({ ...t, cost: r2(t.cost), conversions: r2(t.conversions) }))
+  const terms = [...termAcc.values()].map(t => ({ ...t, cost: r2(t.cost), conversions: r2(t.conversions), value: r2(t.value) }))
     .sort((a, b) => b.cost - a.cost)
 
   const sum = (rows: WasteRow[], noConv: boolean) => r2(rows.filter(r => !noConv || r.conversions === 0).reduce((s, r) => s + r.cost, 0))
