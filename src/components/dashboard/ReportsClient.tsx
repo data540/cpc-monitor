@@ -42,7 +42,7 @@ function ExportButton({ label, onClick }: { label: string; onClick: () => void }
   return (
     <button
       onClick={onClick}
-      className="num text-[10px] px-3 py-1.5 rounded border border-bg-border text-text-tertiary hover:text-text-primary hover:border-cyan-DEFAULT/40 transition-colors tracking-widest uppercase"
+      className="num text-[10px] px-3 py-1.5 rounded border border-bg-border text-text-tertiary hover:text-text-primary hover:border-cyan/40 transition-colors tracking-widest uppercase"
     >
       {label}
     </button>
@@ -215,10 +215,10 @@ export function ReportsClient({ user }: Props) {
             <div className="grid grid-cols-5 gap-3">
               {[
                 { label: 'Coste Total',  value: `${fmt(totalCost, 0)}€`,        color: 'text-text-primary' },
-                { label: 'Clics',        value: totalClics.toLocaleString('es-ES'), color: 'text-cyan-DEFAULT' },
+                { label: 'Clics',        value: totalClics.toLocaleString('es-ES'), color: 'text-cyan' },
                 { label: 'CTR',          value: fmtPct(globalCtr),              color: 'text-text-primary' },
                 { label: 'CPC Medio',    value: `${fmt(globalCpc)}€`,           color: 'text-text-primary' },
-                { label: 'ROAS Global',  value: `${fmt(globalRoas)}x`,          color: globalRoas >= 1 ? 'text-green-DEFAULT' : 'text-amber-DEFAULT' },
+                { label: 'ROAS Global',  value: `${fmt(globalRoas)}x`,          color: globalRoas >= 1 ? 'text-green' : 'text-amber' },
               ].map(k => (
                 <div key={k.label} className="bg-bg-card border border-bg-border rounded-lg p-3">
                   <p className="num text-[9px] text-text-tertiary tracking-widest uppercase mb-1">{k.label}</p>
@@ -234,10 +234,10 @@ export function ReportsClient({ user }: Props) {
                   key={r.key}
                   onClick={() => setActiveReport(r.key)}
                   className={`bg-bg-card border rounded-lg p-4 text-left transition-all hover:bg-bg-hover ${
-                    activeReport === r.key ? 'border-cyan-DEFAULT/50' : 'border-bg-border'
+                    activeReport === r.key ? 'border-cyan/50' : 'border-bg-border'
                   }`}
                 >
-                  <p className={`num text-xs font-bold mb-1 ${activeReport === r.key ? 'text-cyan-DEFAULT' : 'text-text-primary'}`}>{r.label}</p>
+                  <p className={`num text-xs font-bold mb-1 ${activeReport === r.key ? 'text-cyan' : 'text-text-primary'}`}>{r.label}</p>
                   <p className="num text-[10px] text-text-tertiary">{r.desc}</p>
                 </button>
               ))}

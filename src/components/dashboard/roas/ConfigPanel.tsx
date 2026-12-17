@@ -43,7 +43,7 @@ function AccountsTable({ rows, onChange }: { rows: AccRow[]; onChange: (rows: Ac
               </select>
             </td>
             <td className="py-1.5 px-2 text-right">
-              <button onClick={() => onChange(rows.filter((_, k) => k !== i))} className="text-text-soft hover:text-red-DEFAULT" title="Quitar">✕</button>
+              <button onClick={() => onChange(rows.filter((_, k) => k !== i))} className="text-text-soft hover:text-red" title="Quitar">✕</button>
             </td>
           </tr>
         ))}</tbody>
@@ -104,7 +104,7 @@ function NewClient({ accounts, assigned, onCreated, onCancel }: {
         </div>
         <AccountsTable rows={rows} onChange={setRows} />
         <p className="num text-[11px] text-text-soft">El país sale del final del nombre de la cuenta; ES = España, países americanos = América y el resto = Europa. Revísalo antes de crear.</p>
-        {error && <p className="num text-[12px] text-red-DEFAULT">{error}</p>}
+        {error && <p className="num text-[12px] text-red">{error}</p>}
         <Btn variant="primary" onClick={create} disabled={busy || name.trim().length < 2}>{busy ? 'Creando…' : `Crear cliente con ${rows.length} cuentas`}</Btn>
       </div>
     </Card>
@@ -139,16 +139,16 @@ function ImportTargets({ clientId, onSaved, onPending }: { clientId: string; onS
           <Btn onClick={() => send(false)} disabled={!file || busy}>{busy && !preview ? 'Leyendo…' : 'Vista previa'}</Btn>
         </div>
         <p className="num text-[11px] text-text-soft">Formato del Excel: pestañas "ROAS" (plan mensual por tipo), "CR" (clics), "Objetivos ROAS" (mercados) y "META y BING". Guardar crea una versión nueva; las anteriores se pueden restaurar.</p>
-        {error && <p className="num text-[12px] text-red-DEFAULT">{error}</p>}
+        {error && <p className="num text-[12px] text-red">{error}</p>}
         {preview && (
           <div className="space-y-3 pt-2">
-            <div className="sticky top-0 z-10 border border-cyan-DEFAULT/40 bg-bg-card rounded-md p-3 shadow-lg shadow-black/40 flex items-center justify-between gap-3 flex-wrap">
-              <p className="num text-[12px] text-text-primary"><strong className="text-cyan-DEFAULT">Vista previa, aún no guardada.</strong> Revisa las cifras y pulsa «Guardar como objetivos activos» para usarlas en el análisis.</p>
+            <div className="sticky top-0 z-10 border border-cyan/40 bg-bg-card rounded-md p-3 shadow-lg shadow-black/40 flex items-center justify-between gap-3 flex-wrap">
+              <p className="num text-[12px] text-text-primary"><strong className="text-cyan">Vista previa, aún no guardada.</strong> Revisa las cifras y pulsa «Guardar como objetivos activos» para usarlas en el análisis.</p>
               <Btn variant="primary" onClick={() => send(true)} disabled={busy}>{busy ? 'Guardando…' : 'Guardar como objetivos activos'}</Btn>
             </div>
             {preview.warnings.length > 0 && (
-              <div className="border border-amber-DEFAULT/30 bg-amber-DEFAULT/10 rounded-md p-3">
-                <p className="num text-[11px] text-amber-DEFAULT font-bold mb-1">Avisos de validación</p>
+              <div className="border border-amber/30 bg-amber/10 rounded-md p-3">
+                <p className="num text-[11px] text-amber font-bold mb-1">Avisos de validación</p>
                 <ul className="num text-[12px] text-text-primary list-disc ml-5">{preview.warnings.map(w => <li key={w}>{w}</li>)}</ul>
               </div>
             )}
@@ -284,7 +284,7 @@ export function ConfigPanel({ accounts, clients, client, onChanged, onSelect, on
             }
           }}>Borrar cliente</Btn>
         </div>
-        {error && <p className="num text-[12px] text-red-DEFAULT mt-2">{error}</p>}
+        {error && <p className="num text-[12px] text-red mt-2">{error}</p>}
       </Card>
 
       <Card title={`Cuentas (${rows.length})`} right={
@@ -299,7 +299,7 @@ export function ConfigPanel({ accounts, clients, client, onChanged, onSelect, on
       }>
         <AccountsTable rows={rows} onChange={setRows} />
         {client.hiddenAccounts > 0 && (
-          <p className="num text-[11px] text-amber-DEFAULT mt-2">Hay {client.hiddenAccounts} cuenta(s) más de este cliente a las que tu usuario no tiene acceso; se conservan y no se muestran.</p>
+          <p className="num text-[11px] text-amber mt-2">Hay {client.hiddenAccounts} cuenta(s) más de este cliente a las que tu usuario no tiene acceso; se conservan y no se muestran.</p>
         )}
       </Card>
 
@@ -318,7 +318,7 @@ export function ConfigPanel({ accounts, clients, client, onChanged, onSelect, on
                 <td className="py-1.5 px-2 text-text-soft">{new Date(v.uploadedAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                 <td className="py-1.5 px-2 text-text-soft">{v.uploadedBy ?? '—'}</td>
                 <td className="py-1.5 px-2 text-right">
-                  {v.active ? <span className="text-green-DEFAULT">● activa</span>
+                  {v.active ? <span className="text-green">● activa</span>
                     : <Btn disabled={!!busy} onClick={() => run('restore', () => api(`/api/roas/clients/${client.id}/targets/${v.id}`, { method: 'POST' }))}>Restaurar</Btn>}
                 </td>
               </tr>

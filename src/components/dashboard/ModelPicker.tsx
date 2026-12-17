@@ -58,7 +58,7 @@ export function ModelPicker({ choice, disabled }: { choice: ModelChoice; disable
               title={`${o.name} · ${o.hint}${o.priceIn !== null ? ' · ' + price(o) : ''}`}
               className={`num text-[11px] px-3 py-1.5 rounded border tracking-wider transition-colors disabled:opacity-50 ${
                 choice.family === o.family
-                  ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-cyan-DEFAULT/40'
+                  ? 'bg-cyan/10 text-cyan border-cyan/40'
                   : 'text-text-secondary border-bg-border hover:text-text-primary'}`}>
               {o.label}
             </button>
@@ -69,7 +69,7 @@ export function ModelPicker({ choice, disabled }: { choice: ModelChoice; disable
         <p className="num text-[11px] text-text-soft">
           <span className="text-text-secondary">{choice.current.name}</span> · {choice.current.hint}
           {choice.current.priceIn !== null && <> · {price(choice.current)}</>}
-          {!choice.current.live && <> · <span className="text-amber-DEFAULT">catálogo de OpenRouter no disponible, versión por defecto</span></>}
+          {!choice.current.live && <> · <span className="text-amber">catálogo de OpenRouter no disponible, versión por defecto</span></>}
         </p>
       )}
     </div>

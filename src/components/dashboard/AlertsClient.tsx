@@ -35,9 +35,9 @@ interface Alert {
 
 function levelConfig(level: AlertLevel) {
   return {
-    critical: { cls: 'bg-red-DEFAULT/10 border-red-DEFAULT/30 text-red-DEFAULT',     icon: '⚠', badge: 'CRÍTICO',  dot: 'bg-red-DEFAULT' },
-    warning:  { cls: 'bg-amber-DEFAULT/10 border-amber-DEFAULT/30 text-amber-DEFAULT', icon: '●', badge: 'AVISO',    dot: 'bg-amber-DEFAULT' },
-    info:     { cls: 'bg-cyan-DEFAULT/10 border-cyan-DEFAULT/30 text-cyan-DEFAULT',   icon: '◎', badge: 'INFO',     dot: 'bg-cyan-DEFAULT' },
+    critical: { cls: 'bg-red/10 border-red/30 text-red',     icon: '⚠', badge: 'CRÍTICO',  dot: 'bg-red' },
+    warning:  { cls: 'bg-amber/10 border-amber/30 text-amber', icon: '●', badge: 'AVISO',    dot: 'bg-amber' },
+    info:     { cls: 'bg-cyan/10 border-cyan/30 text-cyan',   icon: '◎', badge: 'INFO',     dot: 'bg-cyan' },
   }[level]
 }
 
@@ -232,9 +232,9 @@ export function AlertsClient({ user }: Props) {
         {/* Summary Cards */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { level: 'critical' as AlertLevel, count: criticalCount, label: 'Críticas',   color: 'text-red-DEFAULT',   border: 'border-red-DEFAULT/30' },
-            { level: 'warning'  as AlertLevel, count: warningCount,  label: 'Avisos',     color: 'text-amber-DEFAULT', border: 'border-amber-DEFAULT/30' },
-            { level: 'info'     as AlertLevel, count: infoCount,     label: 'Informativas', color: 'text-cyan-DEFAULT', border: 'border-cyan-DEFAULT/30' },
+            { level: 'critical' as AlertLevel, count: criticalCount, label: 'Críticas',   color: 'text-red',   border: 'border-red/30' },
+            { level: 'warning'  as AlertLevel, count: warningCount,  label: 'Avisos',     color: 'text-amber', border: 'border-amber/30' },
+            { level: 'info'     as AlertLevel, count: infoCount,     label: 'Informativas', color: 'text-cyan', border: 'border-cyan/30' },
           ].map(k => (
             <button
               key={k.level}
@@ -260,7 +260,7 @@ export function AlertsClient({ user }: Props) {
               onClick={() => setFilter(f)}
               className={`num text-[10px] px-3 py-1 rounded border tracking-widest uppercase transition-colors ${
                 filter === f
-                  ? 'bg-cyan-DEFAULT/10 border-cyan-DEFAULT/40 text-cyan-DEFAULT'
+                  ? 'bg-cyan/10 border-cyan/40 text-cyan'
                   : 'border-bg-border text-text-tertiary hover:text-text-primary'
               }`}
             >

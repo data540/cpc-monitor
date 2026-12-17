@@ -98,12 +98,12 @@ export function WasteSection({ metric, accounts, days, refreshKey, campaigns, co
         </div>
       </div>
       {noCampaigns ? <Card><Empty text="Esta cuenta no tiene campañas en el análisis de este periodo" /></Card>
-        : errors[key] ? <Card><p className="num text-[12px] text-red-DEFAULT">{errors[key]}</p></Card>
+        : errors[key] ? <Card><p className="num text-[12px] text-red">{errors[key]}</p></Card>
         : !current || loading[key] ? <Card><Empty text="Cargando datos de Google Ads…" /></Card>
         : (
           <>
             {current.waste.unavailable.length > 0 && (
-              <p className="num text-[11px] text-amber-DEFAULT">Google Ads no ha devuelto: {current.waste.unavailable.join(', ')}. Pulsa Actualizar para reintentarlo.</p>
+              <p className="num text-[11px] text-amber">Google Ads no ha devuelto: {current.waste.unavailable.join(', ')}. Pulsa Actualizar para reintentarlo.</p>
             )}
             <WastePanel waste={current.waste} t={table} metric={metric} currency={current.overview.currency}
               accountName={current.overview.name} periodEnd={current.overview.period.end} />

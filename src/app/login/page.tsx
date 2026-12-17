@@ -79,7 +79,7 @@ export default function LoginPage() {
               { icon: '▦', text: 'Soporte para estrategias MCC' },
             ].map(({ icon, text }) => (
               <div key={text} className="flex items-center gap-3">
-                <span className="text-cyan-DEFAULT text-sm w-4 flex-shrink-0">{icon}</span>
+                <span className="text-cyan text-sm w-4 flex-shrink-0">{icon}</span>
                 <span className="num text-xs text-text-secondary tracking-wide">{text}</span>
               </div>
             ))}

@@ -85,10 +85,10 @@ export function QuadrantChart({ views, currency }: { views: CampaignView[]; curr
         </ScatterChart>
       </ResponsiveContainer>
       <div className="grid grid-cols-2 gap-2 mt-2 num text-[11px] text-text-soft">
-        <p><span className="text-green-DEFAULT">▲ Abajo a la derecha:</span> mucho gasto y CPA bajo la referencia → escalar</p>
-        <p><span className="text-red-DEFAULT">▲ Arriba a la derecha:</span> mucho gasto y CPA alto → prioridad para optimizar</p>
-        <p><span className="text-cyan-DEFAULT">● Abajo a la izquierda:</span> poco gasto y buen CPA → probar más presupuesto</p>
-        <p><span className="text-amber-DEFAULT">● Arriba a la izquierda:</span> poco gasto y CPA alto → vigilar o recortar</p>
+        <p><span className="text-green">▲ Abajo a la derecha:</span> mucho gasto y CPA bajo la referencia → escalar</p>
+        <p><span className="text-red">▲ Arriba a la derecha:</span> mucho gasto y CPA alto → prioridad para optimizar</p>
+        <p><span className="text-cyan">● Abajo a la izquierda:</span> poco gasto y buen CPA → probar más presupuesto</p>
+        <p><span className="text-amber">● Arriba a la izquierda:</span> poco gasto y CPA alto → vigilar o recortar</p>
       </div>
     </div>
   )

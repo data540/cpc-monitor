@@ -14,9 +14,9 @@ import { Card, Empty, fmtEur, fmtRoas, inputCls } from './ui'
 
 // ── Semáforo ──
 export const LIGHT_CFG: Record<Light, { label: string; dot: string; text: string; bg: string }> = {
-  green:        { label: 'Cumple',             dot: 'bg-green-DEFAULT', text: 'text-green-DEFAULT', bg: 'border-green-DEFAULT/30 bg-green-DEFAULT/5' },
-  amber:        { label: 'En riesgo',          dot: 'bg-amber-DEFAULT', text: 'text-amber-DEFAULT', bg: 'border-amber-DEFAULT/30 bg-amber-DEFAULT/5' },
-  red:          { label: 'No cumple',          dot: 'bg-red-DEFAULT',   text: 'text-red-DEFAULT',   bg: 'border-red-DEFAULT/30 bg-red-DEFAULT/5' },
+  green:        { label: 'Cumple',             dot: 'bg-green', text: 'text-green', bg: 'border-green/30 bg-green/5' },
+  amber:        { label: 'En riesgo',          dot: 'bg-amber', text: 'text-amber', bg: 'border-amber/30 bg-amber/5' },
+  red:          { label: 'No cumple',          dot: 'bg-red',   text: 'text-red',   bg: 'border-red/30 bg-red/5' },
   insufficient: { label: 'Datos insuficientes', dot: 'bg-text-soft',    text: 'text-text-soft',     bg: 'border-bg-border' },
   none:         { label: 'Sin objetivo',       dot: 'bg-text-soft',     text: 'text-text-soft',     bg: 'border-bg-border' },
 }
@@ -28,7 +28,7 @@ export function LightBadge({ light }: { light: Light }) {
 function Delta({ cur, base, label }: { cur: number | null; base: number | null; label: string }) {
   const d = fmtDelta(cur, base)
   if (d === null) return <span className="text-text-soft">{label}: —</span>
-  return <span className={d >= 0 ? 'text-green-DEFAULT' : 'text-red-DEFAULT'}>{d >= 0 ? '▲' : '▼'} {fmtPct(Math.abs(d), 0)} <span className="text-text-soft">{label}</span></span>
+  return <span className={d >= 0 ? 'text-green' : 'text-red'}>{d >= 0 ? '▲' : '▼'} {fmtPct(Math.abs(d), 0)} <span className="text-text-soft">{label}</span></span>
 }
 
 const pctTxt = (p: number | null) => (p === null ? '—' : fmtPct(p, 0))
@@ -90,8 +90,8 @@ export function SummaryTab({ a }: { a: RoasAnalysis }) {
                 <td className="py-1.5 px-2 text-right">{fmtRoas(y.targetToDate)}</td>
                 <td className="py-1.5 px-2 text-right text-text-soft">{fmtRoas(y.annualTarget)}</td>
                 <td className="py-1.5 px-2 text-right">
-                  {y.requiredRest === null ? '—' : y.requiredRest <= 0 ? <span className="text-green-DEFAULT">ya alcanzado</span>
-                    : <span className={y.annualTarget && y.requiredRest > y.annualTarget * 1.2 ? 'text-red-DEFAULT' : 'text-text-primary'}>{fmtRoas(y.requiredRest)}</span>}
+                  {y.requiredRest === null ? '—' : y.requiredRest <= 0 ? <span className="text-green">ya alcanzado</span>
+                    : <span className={y.annualTarget && y.requiredRest > y.annualTarget * 1.2 ? 'text-red' : 'text-text-primary'}>{fmtRoas(y.requiredRest)}</span>}
                 </td>
                 <td className="py-1.5 px-2"><LightBadge light={y.light} /></td>
               </tr>
@@ -149,8 +149,8 @@ function DecompRow({ g }: { g: GroupPerf }) {
         const c = f.contrib?.[k] ?? null
         const bad = c !== null && c < -0.03, good = c !== null && c > 0.03
         return (
-          <td key={k} className={`py-2 px-2 text-right whitespace-nowrap ${f.main === k ? 'bg-red-DEFAULT/10' : ''}`}>
-            <span className={bad ? 'text-red-DEFAULT' : good ? 'text-green-DEFAULT' : 'text-text-primary'}>{factorFmt(k, f.actual[k])}</span>
+          <td key={k} className={`py-2 px-2 text-right whitespace-nowrap ${f.main === k ? 'bg-red/10' : ''}`}>
+            <span className={bad ? 'text-red' : good ? 'text-green' : 'text-text-primary'}>{factorFmt(k, f.actual[k])}</span>
             <div className="text-[10px] text-text-soft">ref. {factorFmt(k, ref?.[k] ?? null)}</div>
           </td>
         )
@@ -182,17 +182,17 @@ export function TypesMarketsTab({ a }: { a: RoasAnalysis }) {
                       <td key={m} className="py-2 px-2 text-right">{fmtRoas(x?.roas)}<div className="text-[10px] text-text-soft">{x && x.cost > 0 ? fmtEur(x.cost) : ''}</div></td>
                     ) })}
                     <td className="py-2 px-2 text-right font-bold">{fmtRoas(g.roas)}<div className="text-[10px] text-text-soft font-normal">{fmtEur(g.cur.cost)}</div></td>
-                    <td className="py-2 px-2 text-right text-amber-DEFAULT">{fmtRoas(g.target)}</td>
+                    <td className="py-2 px-2 text-right text-amber">{fmtRoas(g.target)}</td>
                   </tr>
                 )
               })}
               <tr className="border-t border-bg-border">
                 <td className="py-2 px-2 text-text-primary font-bold">Total</td>
                 {MARKETS.map(m => { const g = a.byMarket.find(x => x.key === m)!; return (
-                  <td key={m} className="py-2 px-2 text-right font-bold">{fmtRoas(g.roas)}<div className="text-[10px] text-amber-DEFAULT font-normal">obj. {fmtRoas(g.target)}</div></td>
+                  <td key={m} className="py-2 px-2 text-right font-bold">{fmtRoas(g.roas)}<div className="text-[10px] text-amber font-normal">obj. {fmtRoas(g.target)}</div></td>
                 ) })}
                 <td className="py-2 px-2 text-right font-bold">{fmtRoas(a.total.roas)}</td>
-                <td className="py-2 px-2 text-right text-amber-DEFAULT">{fmtRoas(a.total.target)}</td>
+                <td className="py-2 px-2 text-right text-amber">{fmtRoas(a.total.target)}</td>
               </tr>
             </tbody>
           </table>

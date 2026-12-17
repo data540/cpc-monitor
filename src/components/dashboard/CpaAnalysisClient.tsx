@@ -85,7 +85,7 @@ function Kpi({ label, value, delta, inverse, hint }: { label: string; value: str
       <p className="num text-[10px] text-text-soft tracking-widest uppercase mb-2">{label}</p>
       <p className="num text-xl font-bold text-text-primary">{value}</p>
       {delta !== null && delta !== undefined && (
-        <p className={`num text-[11px] mt-1 ${good ? 'text-green-DEFAULT' : 'text-red-DEFAULT'}`}>
+        <p className={`num text-[11px] mt-1 ${good ? 'text-green' : 'text-red'}`}>
           {delta > 0 ? '▲' : '▼'} {fmtPct(Math.abs(delta), 0)} <span className="text-text-soft">vs anterior</span>
         </p>
       )}
@@ -98,7 +98,7 @@ function Seg<T extends string | number>({ value, options, onChange }: { value: T
     <div className="flex border border-bg-line rounded-md overflow-hidden divide-x divide-bg-line">
       {options.map(o => (
         <button key={String(o.v)} onClick={() => onChange(o.v)}
-          className={`num text-[12px] px-3.5 py-2 tracking-wide transition-colors ${value === o.v ? 'bg-cyan-DEFAULT/20 text-cyan-DEFAULT font-bold' : 'text-text-soft hover:text-text-primary hover:bg-bg-hover'}`}>
+          className={`num text-[12px] px-3.5 py-2 tracking-wide transition-colors ${value === o.v ? 'bg-cyan/20 text-cyan font-bold' : 'text-text-soft hover:text-text-primary hover:bg-bg-hover'}`}>
           {o.l}
         </button>
       ))}
@@ -108,16 +108,16 @@ function Seg<T extends string | number>({ value, options, onChange }: { value: T
 
 function deviationClass(d: number | null) {
   if (d === null) return 'text-text-soft'
-  if (d > 0.5) return 'text-red-DEFAULT font-bold'
-  if (d > 0.2) return 'text-amber-DEFAULT'
-  if (d < -0.1) return 'text-green-DEFAULT'
+  if (d > 0.5) return 'text-red font-bold'
+  if (d > 0.2) return 'text-amber'
+  if (d < -0.1) return 'text-green'
   return 'text-text-primary'
 }
 
 const LEVEL_CFG = {
-  critical: { cls: 'bg-red-DEFAULT/10 border-red-DEFAULT/30', text: 'text-red-DEFAULT', badge: 'CRÍTICO' },
-  warning:  { cls: 'bg-amber-DEFAULT/10 border-amber-DEFAULT/30', text: 'text-amber-DEFAULT', badge: 'AVISO' },
-  info:     { cls: 'bg-cyan-DEFAULT/10 border-cyan-DEFAULT/30', text: 'text-cyan-DEFAULT', badge: 'INFO' },
+  critical: { cls: 'bg-red/10 border-red/30', text: 'text-red', badge: 'CRÍTICO' },
+  warning:  { cls: 'bg-amber/10 border-amber/30', text: 'text-amber', badge: 'AVISO' },
+  info:     { cls: 'bg-cyan/10 border-cyan/30', text: 'text-cyan', badge: 'INFO' },
 }
 
 function AlertList({ alerts, showAccount }: { alerts: CpaAlert[]; showAccount: boolean }) {
@@ -413,7 +413,7 @@ export function CpaAnalysisClient() {
   const detailState = (kind: string) => {
     const key = detailKey(kind)
     if (detailLoading[key]) return <Empty text="Cargando datos de Google Ads…" />
-    if (detailError[key]) return <p className="num text-[12px] text-red-DEFAULT">{detailError[key]}</p>
+    if (detailError[key]) return <p className="num text-[12px] text-red">{detailError[key]}</p>
     if (scopeIds && scopeIds.length === 0) return <Empty text="No hay campañas en el filtro actual" />
     return null
   }
@@ -451,7 +451,7 @@ export function CpaAnalysisClient() {
         <div className="flex gap-1 border-b border-bg-border overflow-x-auto">
           {TABS.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan-DEFAULT text-cyan-DEFAULT font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
+              className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan text-cyan font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
               {t.label}{t.id === 'alertas' && allAlerts.length ? ` (${allAlerts.length})` : ''}
             </button>
           ))}
@@ -460,7 +460,7 @@ export function CpaAnalysisClient() {
         {selectedIds.length === 0 && <Card><Empty text="Selecciona una o varias cuentas en el panel izquierdo" /></Card>}
 
         {Object.entries(errors).map(([id, e]) => (
-          <p key={id} className="num text-[12px] text-red-DEFAULT">{getAccountName(id)}: {e}</p>
+          <p key={id} className="num text-[12px] text-red">{getAccountName(id)}: {e}</p>
         ))}
 
         {selectedIds.length > 0 && !loadedOverviews.length && loading && <Card><Empty text="Cargando campañas…" /></Card>}
@@ -505,9 +505,9 @@ export function CpaAnalysisClient() {
                 <Card title="Semáforo de campañas">
                   <div className="space-y-3">
                     {[
-                      { l: 'En objetivo (≤ +20 %)', n: counts.ok, c: 'text-green-DEFAULT' },
-                      { l: 'Por encima (+20 % a +50 %)', n: counts.warn, c: 'text-amber-DEFAULT' },
-                      { l: 'Muy por encima o sin conversiones', n: counts.crit, c: 'text-red-DEFAULT' },
+                      { l: 'En objetivo (≤ +20 %)', n: counts.ok, c: 'text-green' },
+                      { l: 'Por encima (+20 % a +50 %)', n: counts.warn, c: 'text-amber' },
+                      { l: 'Muy por encima o sin conversiones', n: counts.crit, c: 'text-red' },
                     ].map(x => (
                       <div key={x.l} className="flex items-center justify-between">
                         <span className="num text-[12px] text-text-secondary">{x.l}</span>
@@ -520,7 +520,7 @@ export function CpaAnalysisClient() {
                     {overviewAlerts.filter(a => a.level !== 'info').slice(0, 4).map(a => (
                       <p key={`${a.account}-${a.id}`} className={`num text-[12px] mb-1 ${LEVEL_CFG[a.level].text}`}>● {a.title}{a.campaign ? ` · ${a.campaign}` : ''}</p>
                     ))}
-                    {overviewAlerts.length > 0 && <button onClick={() => setTab('alertas')} className="num text-[11px] text-cyan-DEFAULT mt-1">Ver todas →</button>}
+                    {overviewAlerts.length > 0 && <button onClick={() => setTab('alertas')} className="num text-[11px] text-cyan mt-1">Ver todas →</button>}
                     {!overviewAlerts.length && <p className="num text-[12px] text-text-soft">Sin alertas.</p>}
                   </div>
                 </Card>
@@ -572,7 +572,7 @@ export function CpaAnalysisClient() {
                         </td>
                         <td className="py-2 px-2">
                           <p className="text-text-secondary whitespace-nowrap">{strategyLabel(v.biddingType, v.targetCpa)}</p>
-                          <p className={`text-[10px] whitespace-nowrap ${v.status === 'PAUSED' ? 'text-text-soft' : v.systemStatus?.startsWith('LIMITED') || v.systemStatus?.startsWith('MISCONF') ? 'text-amber-DEFAULT' : v.systemStatus?.startsWith('LEARNING') ? 'text-cyan-DEFAULT' : 'text-green-DEFAULT'}`}>
+                          <p className={`text-[10px] whitespace-nowrap ${v.status === 'PAUSED' ? 'text-text-soft' : v.systemStatus?.startsWith('LIMITED') || v.systemStatus?.startsWith('MISCONF') ? 'text-amber' : v.systemStatus?.startsWith('LEARNING') ? 'text-cyan' : 'text-green'}`}>
                             {v.portfolioName ? `Cartera · ` : ''}{v.status === 'PAUSED' ? 'Pausada' : systemStatusLabel(v.systemStatus)}
                           </p>
                         </td>
@@ -584,15 +584,15 @@ export function CpaAnalysisClient() {
                         <td className="py-2 px-2 text-right">{fmtNum(v.conversions, 1)}</td>
                         <td className="py-2 px-2 text-right font-bold">{fmtMoney(v.cpa, v.currency)}</td>
                         <td className={`py-2 px-2 text-right ${deviationClass(v.deviation)}`}>
-                          {v.deviation === null ? (v.cost > 0 && v.conversions === 0 ? <span className="text-red-DEFAULT">sin conv.</span> : '—') : `${v.deviation > 0 ? '+' : ''}${fmtPct(v.deviation, 0)}`}
+                          {v.deviation === null ? (v.cost > 0 && v.conversions === 0 ? <span className="text-red">sin conv.</span> : '—') : `${v.deviation > 0 ? '+' : ''}${fmtPct(v.deviation, 0)}`}
                         </td>
                         <td className="py-2 px-2 text-right">{fmtMoney(v.cpa7, v.currency)}</td>
                         <td className="py-2 px-2 text-right text-text-soft">{fmtMoney(v.prevCpa, v.currency)}</td>
                         <td className="py-2 px-2 text-right">{fmtPct(v.convRate, 2)}</td>
-                        <td className={`py-2 px-2 text-right ${v.budgetUse !== null && v.budgetUse >= 0.95 ? 'text-amber-DEFAULT' : ''}`}>{fmtPct(v.budgetUse, 0)}</td>
+                        <td className={`py-2 px-2 text-right ${v.budgetUse !== null && v.budgetUse >= 0.95 ? 'text-amber' : ''}`}>{fmtPct(v.budgetUse, 0)}</td>
                         <td className="py-2 px-2 text-right">{fmtPct(v.isShare, 0)}</td>
-                        <td className={`py-2 px-2 text-right ${(v.isLostBudget ?? 0) > 0.1 ? 'text-amber-DEFAULT' : ''}`}>{fmtPct(v.isLostBudget, 0)}</td>
-                        <td className={`py-2 px-2 text-right ${(v.isLostRank ?? 0) > 0.4 ? 'text-amber-DEFAULT' : ''}`}>{fmtPct(v.isLostRank, 0)}</td>
+                        <td className={`py-2 px-2 text-right ${(v.isLostBudget ?? 0) > 0.1 ? 'text-amber' : ''}`}>{fmtPct(v.isLostBudget, 0)}</td>
+                        <td className={`py-2 px-2 text-right ${(v.isLostRank ?? 0) > 0.4 ? 'text-amber' : ''}`}>{fmtPct(v.isLostRank, 0)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -622,7 +622,7 @@ export function CpaAnalysisClient() {
           <>
             <div className="flex items-center justify-between gap-3 flex-wrap">
               {focusBar}
-              <p className="num text-[11px] text-text-soft">Referencia: <span className="text-amber-DEFAULT">{fmtMoney(focusCampaignRef, focus.currency)}</span></p>
+              <p className="num text-[11px] text-text-soft">Referencia: <span className="text-amber">{fmtMoney(focusCampaignRef, focus.currency)}</span></p>
             </div>
             {detailState('segments') ?? (segments && (
               <>
@@ -712,12 +712,12 @@ export function CpaAnalysisClient() {
                         <SortTh s={simSort} k="marginal" label="CPA marginal" title="Coste de cada conversión adicional frente al escenario actual" />
                       </tr></thead>
                       <tbody>{simSort.sorted.map((p, i) => (
-                        <tr key={i} className={`border-b border-bg-border/50 ${p.isBase ? 'bg-amber-DEFAULT/10' : ''}`}>
-                          <td className="py-1.5 px-2 text-text-primary">{fmtMoney(p.x, focus.currency)}{p.isBase && <span className="text-amber-DEFAULT text-[10px] ml-1">actual</span>}</td>
+                        <tr key={i} className={`border-b border-bg-border/50 ${p.isBase ? 'bg-amber/10' : ''}`}>
+                          <td className="py-1.5 px-2 text-text-primary">{fmtMoney(p.x, focus.currency)}{p.isBase && <span className="text-amber text-[10px] ml-1">actual</span>}</td>
                           <td className="py-1.5 px-2 text-right">{fmtMoney(p.cost, focus.currency, 0)}</td>
                           <td className="py-1.5 px-2 text-right">{fmtNum(p.conversions, 1)}</td>
                           <td className="py-1.5 px-2 text-right">{fmtMoney(p.cpaRes, focus.currency)}</td>
-                          <td className={`py-1.5 px-2 text-right ${p.dc && p.dc > 0 ? 'text-green-DEFAULT' : p.dc && p.dc < 0 ? 'text-red-DEFAULT' : ''}`}>{p.dc === null || p.isBase ? '—' : `${p.dc > 0 ? '+' : ''}${fmtNum(p.dc, 1)}`}</td>
+                          <td className={`py-1.5 px-2 text-right ${p.dc && p.dc > 0 ? 'text-green' : p.dc && p.dc < 0 ? 'text-red' : ''}`}>{p.dc === null || p.isBase ? '—' : `${p.dc > 0 ? '+' : ''}${fmtNum(p.dc, 1)}`}</td>
                           <td className="py-1.5 px-2 text-right">{p.dk === null || p.isBase ? '—' : `${p.dk > 0 ? '+' : ''}${fmtMoney(p.dk, focus.currency, 0)}`}</td>
                           <td className="py-1.5 px-2 text-right">{p.isBase ? '—' : fmtMoney(p.marginal, focus.currency)}</td>
                         </tr>
@@ -758,7 +758,7 @@ export function CpaAnalysisClient() {
               {focusBar}
               <div className="flex gap-2">
                 <button onClick={runAi} disabled={aiBusy}
-                  className="num text-[12px] px-4 py-2 rounded bg-cyan-DEFAULT/15 border border-cyan-DEFAULT/40 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/25 disabled:opacity-50">
+                  className="num text-[12px] px-4 py-2 rounded bg-cyan/15 border border-cyan/40 text-cyan hover:bg-cyan/25 disabled:opacity-50">
                   {aiBusy ? 'Analizando…' : aiResult ? '↻ Volver a analizar' : '✦ Analizar con IA'}
                 </button>
                 <button onClick={openTab} className="num text-[12px] px-3 py-2 rounded border border-bg-line text-text-primary hover:bg-bg-hover">Abrir informe</button>
@@ -766,17 +766,17 @@ export function CpaAnalysisClient() {
               </div>
             </div>
             {aiBusy && <Card><Empty text="Descargando segmentos, desperdicio y simulador, y analizando con IA (puede tardar uno o dos minutos)…" /></Card>}
-            {aiError && <p className="num text-[12px] text-red-DEFAULT">{aiError}</p>}
+            {aiError && <p className="num text-[12px] text-red">{aiError}</p>}
             {!aiResult && !aiBusy && (
               <Card><Empty text="Pulsa «Analizar con IA» para obtener el diagnóstico experto de esta cuenta con el filtro actual." /></Card>
             )}
             {aiResult && !aiBusy && (() => {
               const a = aiResult.analysis
-              const color = a.score >= 80 ? 'text-green-DEFAULT' : a.score >= 60 ? 'text-amber-DEFAULT' : 'text-red-DEFAULT'
+              const color = a.score >= 80 ? 'text-green' : a.score >= 60 ? 'text-amber' : 'text-red'
               const VERDICT_CLS: Record<string, string> = {
-                escalar: 'text-green-DEFAULT border-green-DEFAULT/40', mantener: 'text-cyan-DEFAULT border-cyan-DEFAULT/40',
-                optimizar: 'text-amber-DEFAULT border-amber-DEFAULT/40', reducir: 'text-amber-DEFAULT border-amber-DEFAULT/40',
-                pausar: 'text-red-DEFAULT border-red-DEFAULT/40',
+                escalar: 'text-green border-green/40', mantener: 'text-cyan border-cyan/40',
+                optimizar: 'text-amber border-amber/40', reducir: 'text-amber border-amber/40',
+                pausar: 'text-red border-red/40',
               }
               return (
                 <>
@@ -807,7 +807,7 @@ export function CpaAnalysisClient() {
                               <p className="num text-xs font-bold text-text-primary">{c.campaign}</p>
                             </div>
                             <p className="num text-[12px] text-text-secondary">{c.diagnosis}</p>
-                            <p className="num text-[12px] text-cyan-DEFAULT mt-1">→ {c.action}</p>
+                            <p className="num text-[12px] text-cyan mt-1">→ {c.action}</p>
                           </div>
                         ))}
                       </div>
@@ -826,7 +826,7 @@ export function CpaAnalysisClient() {
                           <tr key={i} className="border-b border-bg-border/50 align-top">
                             <td className="py-2 px-2 text-text-primary">{t.campaign}</td>
                             <td className="py-2 px-2 text-right">{fmtMoney(t.currentTarget, focus.currency)}</td>
-                            <td className="py-2 px-2 text-right font-bold text-cyan-DEFAULT">{fmtMoney(t.suggestedTarget, focus.currency)}</td>
+                            <td className="py-2 px-2 text-right font-bold text-cyan">{fmtMoney(t.suggestedTarget, focus.currency)}</td>
                             <td className="py-2 px-2 text-text-secondary">{t.rationale}</td>
                           </tr>
                         ))}</tbody>
@@ -839,12 +839,12 @@ export function CpaAnalysisClient() {
                         {[...a.recommendations].sort((x, y) => ({ alta: 0, media: 1, baja: 2 }[x.priority] - { alta: 0, media: 1, baja: 2 }[y.priority])).map((r, i) => (
                           <div key={i} className="border border-bg-border rounded-lg p-3">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <span className={`num text-[10px] px-2 py-0.5 rounded-sm border tracking-widest uppercase ${r.priority === 'alta' ? 'text-red-DEFAULT border-red-DEFAULT/40' : r.priority === 'media' ? 'text-amber-DEFAULT border-amber-DEFAULT/40' : 'text-cyan-DEFAULT border-cyan-DEFAULT/40'}`}>{r.priority}</span>
+                              <span className={`num text-[10px] px-2 py-0.5 rounded-sm border tracking-widest uppercase ${r.priority === 'alta' ? 'text-red border-red/40' : r.priority === 'media' ? 'text-amber border-amber/40' : 'text-cyan border-cyan/40'}`}>{r.priority}</span>
                               <p className="num text-xs font-bold text-text-primary">{r.title}</p>
                               <span className="num text-[10px] text-text-soft ml-auto">confianza {r.confidence}</span>
                             </div>
                             <p className="num text-[12px] text-text-secondary">{r.action}</p>
-                            <p className="num text-[11px] text-green-DEFAULT mt-1">Impacto: {r.impact}</p>
+                            <p className="num text-[11px] text-green mt-1">Impacto: {r.impact}</p>
                           </div>
                         ))}
                       </div>
@@ -858,7 +858,7 @@ export function CpaAnalysisClient() {
                   <Card title="Coste del análisis">
                     <p className="num text-[13px] text-text-primary">
                       {aiResult.usage?.costUsd !== null && aiResult.usage?.costUsd !== undefined
-                        ? <>≈ <span className="font-bold text-cyan-DEFAULT">{aiResult.usage.costUsd.toLocaleString('es-ES', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} $</span></>
+                        ? <>≈ <span className="font-bold text-cyan">{aiResult.usage.costUsd.toLocaleString('es-ES', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} $</span></>
                         : 'Coste no disponible'}
                     </p>
                     <p className="num text-[11px] text-text-soft mt-1">

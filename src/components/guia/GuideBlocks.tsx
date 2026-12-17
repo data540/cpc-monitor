@@ -32,13 +32,13 @@ const InlineText: React.FC<{ nodes: Inline[]; from: string; onLink: Navigate }> 
         case 'text': return <React.Fragment key={i}>{n.text}</React.Fragment>
         case 'bold': return <strong key={i} className="font-semibold text-text-primary"><InlineText nodes={n.children} from={from} onLink={onLink} /></strong>
         case 'italic': return <em key={i}><InlineText nodes={n.children} from={from} onLink={onLink} /></em>
-        case 'code': return <code key={i} className="num rounded bg-bg-hover px-1.5 py-0.5 text-[0.85em] text-cyan-DEFAULT break-all">{n.text}</code>
+        case 'code': return <code key={i} className="num rounded bg-bg-hover px-1.5 py-0.5 text-[0.85em] text-cyan break-all">{n.text}</code>
         case 'link': {
           const external = !resolveLink(from, n.href)
           return (
             <a key={i} href={external ? n.href : '#'} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}
               onClick={external ? undefined : e => { e.preventDefault(); onLink(n.href, from) }}
-              className="text-cyan-DEFAULT underline decoration-cyan-DEFAULT/40 underline-offset-2 hover:decoration-cyan-DEFAULT">
+              className="text-cyan underline decoration-cyan/40 underline-offset-2 hover:decoration-cyan">
               <InlineText nodes={n.children} from={from} onLink={onLink} />
             </a>
           )
@@ -60,7 +60,7 @@ export const Blocks: React.FC<{ blocks: Block[]; from: string; onLink: Navigate 
             return React.createElement(`h${b.level}`, { key: i, id: b.anchor, className: `scroll-mt-6 font-bold text-text-primary ${size}` }, text(b.text))
           }
           case 'paragraph': return <p key={i} className="mt-3 leading-relaxed text-text-soft">{text(b.text)}</p>
-          case 'quote': return <blockquote key={i} className="mt-3 border-l-2 border-cyan-DEFAULT/50 pl-4 text-text-secondary">{text(b.text)}</blockquote>
+          case 'quote': return <blockquote key={i} className="mt-3 border-l-2 border-cyan/50 pl-4 text-text-secondary">{text(b.text)}</blockquote>
           case 'list': {
             const Tag = b.ordered ? 'ol' : 'ul'
             return (

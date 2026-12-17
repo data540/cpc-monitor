@@ -205,13 +205,13 @@ export function RoasAnalysisClient() {
         <div className="flex gap-1 border-b border-bg-border overflow-x-auto">
           {TABS.map(t => (
             <button key={t.id} onClick={() => goTab(t.id)}
-              className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan-DEFAULT text-cyan-DEFAULT font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
+              className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan text-cyan font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
               {t.label}{t.id === 'alertas' && alerts.length ? ` (${alerts.length})` : ''}
             </button>
           ))}
         </div>
 
-        {error && <p className="num text-[12px] text-red-DEFAULT">{error}</p>}
+        {error && <p className="num text-[12px] text-red">{error}</p>}
         {clients === null && !error && <Card><Empty text="Cargando clientes…" /></Card>}
 
         {/* Pestañas de análisis */}
@@ -219,13 +219,13 @@ export function RoasAnalysisClient() {
           !clients.length ? <Card><Empty text="Aún no hay clientes. Créalo en Configuración e importa su Excel de objetivos." /></Card>
           : loading && !client ? <Card><Empty text="Cargando cliente…" /></Card>
           : client && !client.targets ? <Card><Empty text="Este cliente aún no tiene objetivos guardados. En Configuración, sube el Excel, pulsa «Vista previa» y después «Guardar como objetivos activos»." /></Card>
-          : anError ? <Card><p className="num text-[12px] text-red-DEFAULT">{anError}</p></Card>
+          : anError ? <Card><p className="num text-[12px] text-red">{anError}</p></Card>
           : channel !== 'google' && GOOGLE_ONLY_TABS.includes(tab) ? <Card><Empty text={`Esta pestaña de momento solo está disponible para Google Ads. Para ${CHANNEL_LABEL[channel]}, usa Resumen, Tipos y mercados o Campañas.`} /></Card>
           : !current ? <Card><Empty text={channel === 'bing' ? `Leyendo la hoja de Bing (${days} días)…` : channel === 'meta' ? `Consultando Meta en BigQuery (${days} días)…` : `Consultando Google Ads (${client?.accounts.length ?? 0} cuentas, ${days} días)… puede tardar hasta un minuto.`} /></Card>
           : (
             <>
               {current.warnings.length > 0 && (
-                <details className="num text-[11px] text-amber-DEFAULT">
+                <details className="num text-[11px] text-amber">
                   <summary className="cursor-pointer">{current.warnings.length} aviso(s) del análisis</summary>
                   <ul className="list-disc ml-5 mt-1 space-y-0.5">{current.warnings.map(w => <li key={w}>{w}</li>)}</ul>
                 </details>
@@ -261,7 +261,7 @@ export function RoasAnalysisClient() {
           : client?.targets && (
             <>
               {client.targets.version.warnings.length > 0 && (
-                <p className="num text-[11px] text-amber-DEFAULT">Avisos del import: {client.targets.version.warnings.join(' · ')}</p>
+                <p className="num text-[11px] text-amber">Avisos del import: {client.targets.version.warnings.join(' · ')}</p>
               )}
               <TargetsView annual={client.targets.annual} markets={client.targets.markets} channels={client.targets.channels} monthly={client.targets.monthly} />
             </>

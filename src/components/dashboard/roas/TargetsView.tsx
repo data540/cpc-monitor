@@ -13,7 +13,7 @@ const th = 'py-2 px-2 text-right whitespace-nowrap'
 const td = 'py-1.5 px-2 text-right whitespace-nowrap'
 
 function Kind({ actual }: { actual: boolean }) {
-  return <span className={`text-[10px] ml-1.5 px-1.5 py-0.5 rounded border ${actual ? 'border-bg-line text-text-soft' : 'border-cyan-DEFAULT/40 text-cyan-DEFAULT'}`}>{actual ? 'real' : 'objetivo'}</span>
+  return <span className={`text-[10px] ml-1.5 px-1.5 py-0.5 rounded border ${actual ? 'border-bg-line text-text-soft' : 'border-cyan/40 text-cyan'}`}>{actual ? 'real' : 'objetivo'}</span>
 }
 
 export function TargetsView({ annual, markets, channels, monthly }: {
@@ -41,7 +41,7 @@ export function TargetsView({ annual, markets, channels, monthly }: {
             <tbody>{years.map(y => {
               const tot = cell(y, 'TOTAL')
               return (
-                <tr key={y} className={`border-b border-bg-border/50 ${y === thisYear ? 'bg-cyan-DEFAULT/5' : ''}`}>
+                <tr key={y} className={`border-b border-bg-border/50 ${y === thisYear ? 'bg-cyan/5' : ''}`}>
                   <td className="py-1.5 px-2 text-text-primary font-bold">{y}<Kind actual={!!tot?.isActual} /></td>
                   {TARGET_TYPES.map(t => <td key={t} className={`${td} ${t === 'TOTAL' ? 'text-text-primary font-bold' : ''}`}>{fmtRoas(cell(y, t)?.roas)}</td>)}
                   <td className={`${td} text-text-soft`}>{fmtEur(tot?.investment)}</td>
@@ -62,7 +62,7 @@ export function TargetsView({ annual, markets, channels, monthly }: {
                 <th className="py-2 px-2 text-left">Año</th>{MARKETS.map(m => <th key={m} className={th}>{MARKET_LABEL[m]}</th>)}
               </tr></thead>
               <tbody>{mYears.map(y => (
-                <tr key={y} className={`border-b border-bg-border/50 ${y === thisYear ? 'bg-cyan-DEFAULT/5' : ''}`}>
+                <tr key={y} className={`border-b border-bg-border/50 ${y === thisYear ? 'bg-cyan/5' : ''}`}>
                   <td className="py-1.5 px-2 text-text-primary font-bold">{y}<Kind actual={!!mkt(y, 'ES')?.isActual} /></td>
                   {MARKETS.map(m => <td key={m} className={td}>{fmtRoas(mkt(y, m)?.roas)}</td>)}
                 </tr>

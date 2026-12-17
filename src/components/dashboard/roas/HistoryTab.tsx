@@ -63,7 +63,7 @@ export function HistoryTab({ clientId }: { clientId: string }) {
           Cada lunes a las 7:00 (hora de Madrid en invierno) se guarda automáticamente la foto de la semana anterior, de lunes a domingo: ROAS frente a objetivo por tipo y mercado, acumulado del año, campañas en rojo y alertas.
           Incluye Bing y Meta si el cliente los tiene configurados. Con el botón se guarda (o se rehace) la de la semana pasada al momento.
         </p>
-        {error && <p className="num text-[12px] text-red-DEFAULT mt-2">{error}</p>}
+        {error && <p className="num text-[12px] text-red mt-2">{error}</p>}
       </Card>
 
       {rows === null ? <Card><Empty text="Cargando historial…" /></Card>
@@ -105,7 +105,7 @@ export function HistoryTab({ clientId }: { clientId: string }) {
                       return (
                         <tr key={r.weekStart} className="border-b border-bg-border/50">
                           <td className="py-1.5 px-2 text-text-primary whitespace-nowrap">{fmtWeek(r.data.week.start)} → {fmtWeek(r.data.week.end)}</td>
-                          <td colSpan={cols - 1} className={`py-1.5 px-2 ${err ? 'text-red-DEFAULT' : 'text-text-soft'}`}>
+                          <td colSpan={cols - 1} className={`py-1.5 px-2 ${err ? 'text-red' : 'text-text-soft'}`}>
                             {err ? `No se pudo leer ${CHANNEL_LABEL[ch]}: ${err}` : `Sin datos de ${CHANNEL_LABEL[ch]} (semana guardada antes de añadir el canal; pulsa el botón para rehacer la semana pasada).`}
                           </td>
                         </tr>
@@ -124,7 +124,7 @@ export function HistoryTab({ clientId }: { clientId: string }) {
                           {showTypes && <><Cell g={t('MARCA')} /><Cell g={t('GENERICAS')} /><Cell g={t('DEMAND_GEN')} /></>}
                           <Cell g={m('ES')} /><Cell g={m('EU')} /><Cell g={m('AM')} />
                           <td className="py-1.5 px-2 text-right" title={`Objetivo a fecha ${fmtRoas(ytd?.targetToDate)}`}>{fmtRoas(ytd?.roas)}</td>
-                          <td className="py-1.5 px-2 text-right text-red-DEFAULT">{d.campaigns.red}</td>
+                          <td className="py-1.5 px-2 text-right text-red">{d.campaigns.red}</td>
                           <td className="py-1.5 px-2 text-right">{ch === 'google' ? d.alerts.length : '—'}</td>
                           <td className="py-1.5 px-2 text-text-soft">{isOpen ? '▲' : '▼'}</td>
                         </tr>
@@ -144,7 +144,7 @@ export function HistoryTab({ clientId }: { clientId: string }) {
                                   <div>
                                     <p className="num text-[11px] text-text-soft uppercase tracking-widest mb-1">Alertas</p>
                                     {d.alerts.length ? d.alerts.map((x, i) => (
-                                      <p key={i} className={`num text-[12px] ${x.level === 'critical' ? 'text-red-DEFAULT' : x.level === 'warning' ? 'text-amber-DEFAULT' : 'text-cyan-DEFAULT'}`}>{x.title}</p>
+                                      <p key={i} className={`num text-[12px] ${x.level === 'critical' ? 'text-red' : x.level === 'warning' ? 'text-amber' : 'text-cyan'}`}>{x.title}</p>
                                     )) : <p className="num text-[12px] text-text-soft">Sin alertas.</p>}
                                   </div>
                                 )}

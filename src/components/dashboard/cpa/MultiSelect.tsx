@@ -60,7 +60,7 @@ export function MultiSelect<T extends string>(props: Props<T>) {
   return (
     <div ref={box} className={`relative ${className}`}>
       <button type="button" onClick={() => setOpen(o => !o)} title={label}
-        className={`num text-[12px] bg-bg-surface border rounded-md px-2.5 py-2 text-left flex items-center gap-2 max-w-full ${width} ${active ? 'border-cyan-DEFAULT/60 text-cyan-DEFAULT' : 'border-bg-line text-text-primary'} hover:border-text-soft`}>
+        className={`num text-[12px] bg-bg-surface border rounded-md px-2.5 py-2 text-left flex items-center gap-2 max-w-full ${width} ${active ? 'border-cyan/60 text-cyan' : 'border-bg-line text-text-primary'} hover:border-text-soft`}>
         <span className="truncate flex-1">{label}</span>
         <span className="text-text-soft text-[10px]">{open ? '▲' : '▼'}</span>
       </button>
@@ -78,7 +78,7 @@ export function MultiSelect<T extends string>(props: Props<T>) {
               <button type="button" onClick={() => setMany([...new Set([...(props.value as T[]), ...filtered.map(o => o.v)])])}
                 className="text-text-soft hover:text-text-primary">Marcar {q ? 'visibles' : 'todas'}</button>
               {(props.value as T[]).length > 0 && (
-                <button type="button" onClick={() => setMany([])} className="ml-auto text-cyan-DEFAULT hover:underline">Limpiar ({(props.value as T[]).length})</button>
+                <button type="button" onClick={() => setMany([])} className="ml-auto text-cyan hover:underline">Limpiar ({(props.value as T[]).length})</button>
               )}
             </div>
           )}
@@ -88,9 +88,9 @@ export function MultiSelect<T extends string>(props: Props<T>) {
               return (
                 <li key={o.v}>
                   <button type="button" onClick={() => toggle(o.v)}
-                    className={`num text-[12px] w-full text-left px-3 py-1.5 flex items-center gap-2 hover:bg-bg-hover ${on ? 'text-cyan-DEFAULT' : 'text-text-primary'}`}>
+                    className={`num text-[12px] w-full text-left px-3 py-1.5 flex items-center gap-2 hover:bg-bg-hover ${on ? 'text-cyan' : 'text-text-primary'}`}>
                     {multiple && (
-                      <span className={`inline-flex w-3.5 h-3.5 shrink-0 items-center justify-center rounded-sm border text-[10px] leading-none ${on ? 'border-cyan-DEFAULT bg-cyan-DEFAULT/20' : 'border-text-soft'}`}>{on ? '✓' : ''}</span>
+                      <span className={`inline-flex w-3.5 h-3.5 shrink-0 items-center justify-center rounded-sm border text-[10px] leading-none ${on ? 'border-cyan bg-cyan/20' : 'border-text-soft'}`}>{on ? '✓' : ''}</span>
                     )}
                     <span className="break-all flex-1">{o.l}</span>
                     {o.count !== undefined && <span className="text-text-soft text-[11px]">{o.count}</span>}

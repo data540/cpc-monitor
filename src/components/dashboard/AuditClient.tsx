@@ -22,8 +22,8 @@ const STEP_LABEL: Record<Step, string> = {
   pending: 'En cola', collecting: 'Descargando datos…', analyzing: 'Analizando con IA…', done: 'Listo', error: 'Error',
 }
 const STEP_COLOR: Record<Step, string> = {
-  pending: 'text-text-tertiary', collecting: 'text-cyan-DEFAULT', analyzing: 'text-amber-DEFAULT',
-  done: 'text-green-DEFAULT', error: 'text-red-DEFAULT',
+  pending: 'text-text-tertiary', collecting: 'text-cyan', analyzing: 'text-amber',
+  done: 'text-green', error: 'text-red',
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
@@ -203,7 +203,7 @@ export function AuditClient() {
                     onClick={() => changeMode(m)}
                     disabled={running}
                     className={`num text-[10px] px-3 py-1 rounded border tracking-wider transition-colors ${
-                      mode === m ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-cyan-DEFAULT/40' : 'text-text-secondary border-bg-border hover:text-text-primary'
+                      mode === m ? 'bg-cyan/10 text-cyan border-cyan/40' : 'text-text-secondary border-bg-border hover:text-text-primary'
                     }`}
                   >
                     {label}
@@ -218,7 +218,7 @@ export function AuditClient() {
                 value={filter}
                 onChange={e => setFilter(e.target.value)}
                 placeholder="Buscar cuenta por nombre o ID…"
-                className="num text-[11px] w-full bg-bg-base border border-bg-border focus:border-cyan-DEFAULT/60 rounded px-3 py-2 mb-2 text-text-primary placeholder-text-tertiary outline-none"
+                className="num text-[11px] w-full bg-bg-base border border-bg-border focus:border-cyan/60 rounded px-3 py-2 mb-2 text-text-primary placeholder-text-tertiary outline-none"
               />
             )}
 
@@ -235,16 +235,16 @@ export function AuditClient() {
                     onClick={() => mode !== 'all' && toggle(a.id)}
                     disabled={running || mode === 'all'}
                     className={`w-full flex items-center gap-3 px-3 py-2 text-left border-b border-bg-border/50 last:border-0 transition-colors ${
-                      on ? 'bg-cyan-DEFAULT/5' : 'hover:bg-bg-hover'
+                      on ? 'bg-cyan/5' : 'hover:bg-bg-hover'
                     }`}
                   >
                     <span className={`w-4 h-4 flex items-center justify-center border flex-shrink-0 ${mode === 'one' ? 'rounded-full' : 'rounded'} ${
-                      on ? 'bg-cyan-DEFAULT border-cyan-DEFAULT text-bg-base' : 'border-[#444] text-transparent'
+                      on ? 'bg-cyan border-cyan text-bg-base' : 'border-[#444] text-transparent'
                     }`}>
                       <span className="text-[9px] font-bold leading-none">✓</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={`num text-[11px] block truncate ${on ? 'text-cyan-DEFAULT' : 'text-text-primary'}`}>{a.name}</span>
+                      <span className={`num text-[11px] block truncate ${on ? 'text-cyan' : 'text-text-primary'}`}>{a.name}</span>
                       <span className="num text-[9px] text-text-tertiary">{a.id} · {a.currency}</span>
                     </span>
                   </button>
@@ -265,7 +265,7 @@ export function AuditClient() {
                   onClick={() => setDays(p)}
                   disabled={running}
                   className={`num text-[11px] py-1.5 rounded border transition-colors ${
-                    days === p ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-cyan-DEFAULT/40' : 'text-text-secondary border-bg-border hover:text-text-primary'
+                    days === p ? 'bg-cyan/10 text-cyan border-cyan/40' : 'text-text-secondary border-bg-border hover:text-text-primary'
                   }`}
                 >
                   {p}d
@@ -281,7 +281,7 @@ export function AuditClient() {
             <button
               onClick={run}
               disabled={running || targetIds.length === 0}
-              className="mt-auto num text-[12px] font-bold w-full py-2.5 rounded bg-cyan-DEFAULT text-white hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed tracking-wider"
+              className="mt-auto num text-[12px] font-bold w-full py-2.5 rounded border border-cyan bg-cyan/20 text-white hover:bg-cyan/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed tracking-wider"
             >
               {running ? `AUDITANDO… ${doneCount}/${total}` : 'GENERAR AUDITORÍA'}
             </button>
@@ -296,7 +296,7 @@ export function AuditClient() {
               <span className="num text-[10px] text-text-tertiary">{doneCount}/{total}</span>
             </div>
             <div className="h-1 bg-bg-border rounded-full overflow-hidden mb-3">
-              <div className="h-full bg-cyan-DEFAULT transition-all duration-500" style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} />
+              <div className="h-full bg-cyan transition-all duration-500" style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} />
             </div>
             <div className="space-y-1">
               {Object.entries(progress).map(([id, p]) => (
@@ -317,7 +317,7 @@ export function AuditClient() {
           </div>
         )}
 
-        {error && <div className="bg-red-dim border border-red-DEFAULT/30 text-red-DEFAULT rounded-md px-4 py-3 text-xs num">{error}</div>}
+        {error && <div className="bg-red-dim border border-red/30 text-red rounded-md px-4 py-3 text-xs num">{error}</div>}
 
         {/* ── Informe ── */}
         {report && (
@@ -333,7 +333,7 @@ export function AuditClient() {
                 </button>
                 <button
                   onClick={() => downloadHtml(html, filename)}
-                  className="num text-[11px] font-bold px-4 py-1.5 rounded bg-cyan-DEFAULT text-bg-base hover:opacity-90 transition-opacity"
+                  className="num text-[11px] font-bold px-4 py-1.5 rounded bg-cyan text-bg-base hover:opacity-90 transition-opacity"
                 >
                   ⬇ Descargar HTML
                 </button>

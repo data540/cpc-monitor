@@ -37,7 +37,7 @@ export function GuiaClient({ doc, anchor }: { doc?: string; anchor?: string }) {
   }, [])
 
   const navButton = (active: boolean) =>
-    `flex w-full items-center gap-2 rounded px-3 py-1.5 text-left ${active ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`
+    `flex w-full items-center gap-2 rounded px-3 py-1.5 text-left ${active ? 'bg-cyan/10 text-cyan' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`
 
   return (
     <div className="flex h-screen bg-bg-base overflow-hidden">
@@ -50,7 +50,7 @@ export function GuiaClient({ doc, anchor }: { doc?: string; anchor?: string }) {
             ⤓ Descargar PDF
           </button>
           {popupBlocked && (
-            <p className="mt-1 px-3 text-xs text-amber-DEFAULT">El navegador ha bloqueado la ventana. Permite las ventanas emergentes y vuelve a pulsar.</p>
+            <p className="mt-1 px-3 text-xs text-amber">El navegador ha bloqueado la ventana. Permite las ventanas emergentes y vuelve a pulsar.</p>
           )}
           {groups.map(group => (
             <div key={group.label} className="mt-4">
@@ -71,7 +71,7 @@ export function GuiaClient({ doc, anchor }: { doc?: string; anchor?: string }) {
               <button onClick={() => openGuide()} className="text-xs text-text-secondary hover:text-text-primary">‹ Índice de la guía</button>
               <div className="mt-3 flex flex-wrap items-start gap-4">
                 <div className="flex-1">
-                  <p className="num text-[10px] font-bold uppercase tracking-widest text-cyan-DEFAULT">{groupOf(guide)}</p>
+                  <p className="num text-[10px] font-bold uppercase tracking-widest text-cyan">{groupOf(guide)}</p>
                   <h1 className="mt-1 text-2xl font-bold text-text-primary">{guide.title}</h1>
                   <p className="mt-1 text-xs text-text-secondary">
                     {guide.updated && <>Actualizado el {formatDate(guide.updated)}</>}
@@ -80,7 +80,7 @@ export function GuiaClient({ doc, anchor }: { doc?: string; anchor?: string }) {
                 </div>
                 {guide.section && guide.section !== 'guia' && (
                   <button onClick={() => router.push(SECTION_ROUTE[guide.section!])}
-                    className="rounded border border-cyan-DEFAULT/40 bg-cyan-DEFAULT/10 px-4 py-2 text-sm font-semibold text-cyan-DEFAULT hover:bg-cyan-DEFAULT/20">
+                    className="rounded border border-cyan/40 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan hover:bg-cyan/20">
                     Ir a la sección →
                   </button>
                 )}
@@ -95,20 +95,20 @@ export function GuiaClient({ doc, anchor }: { doc?: string; anchor?: string }) {
             </article>
           ) : (
             <div className="mx-auto max-w-5xl p-8">
-              {doc && <p className="mb-4 rounded border border-amber-DEFAULT/40 bg-amber-DEFAULT/10 px-3 py-2 text-sm text-amber-DEFAULT">No existe la guía «{doc}». Elige una del índice.</p>}
+              {doc && <p className="mb-4 rounded border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">No existe la guía «{doc}». Elige una del índice.</p>}
               <h1 className="text-2xl font-bold text-text-primary">Guía de CPC Monitor</h1>
               <p className="mt-2 text-text-soft">
                 Cómo se usa cada sección, en el mismo orden que el menú. Las tareas con vídeo llevan el icono ▶.
                 Desde cualquier sección, el botón <b className="text-text-primary">?</b> junto al título abre su guía en un panel a la derecha, para seguirla mientras trabajas.
               </p>
               <button onClick={download}
-                className="mt-4 inline-flex items-center gap-2 rounded border border-cyan-DEFAULT/40 bg-cyan-DEFAULT/10 px-4 py-2 text-sm font-semibold text-cyan-DEFAULT hover:bg-cyan-DEFAULT/20">
+                className="mt-4 inline-flex items-center gap-2 rounded border border-cyan/40 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan hover:bg-cyan/20">
                 ⤓ Descargar la guía en PDF
               </button>
               <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {GUIDES.map(g => (
                   <button key={g.id} onClick={() => openGuide(g.id)}
-                    className="group overflow-hidden rounded-lg border border-bg-border bg-bg-card text-left transition-colors hover:border-cyan-DEFAULT/40">
+                    className="group overflow-hidden rounded-lg border border-bg-border bg-bg-card text-left transition-colors hover:border-cyan/40">
                     <div className="relative flex aspect-video items-center justify-center bg-bg-surface">
                       {g.poster && <img src={g.poster} alt="" loading="lazy" onError={e => e.currentTarget.remove()}
                         className="absolute inset-0 h-full w-full object-cover opacity-70 group-hover:opacity-90" />}

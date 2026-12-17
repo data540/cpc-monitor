@@ -11,10 +11,10 @@ interface Props {
 }
 
 const LEVEL_STYLES = {
-  ok:      { border: 'border-bg-border',           badge: 'bg-green-dim text-green-DEFAULT border-green-DEFAULT/30',  dot: 'bg-green-DEFAULT' },
-  info:    { border: 'border-blue-DEFAULT/30',      badge: 'bg-blue-dim text-blue-DEFAULT border-blue-DEFAULT/30',     dot: 'bg-blue-DEFAULT'  },
-  warning: { border: 'border-amber-DEFAULT/40',     badge: 'bg-amber-dim text-amber-DEFAULT border-amber-DEFAULT/30',  dot: 'bg-amber-DEFAULT' },
-  alert:   { border: 'border-red-DEFAULT/50',       badge: 'bg-red-dim text-red-DEFAULT border-red-DEFAULT/30',        dot: 'bg-red-DEFAULT'   },
+  ok:      { border: 'border-bg-border',           badge: 'bg-green-dim text-green border-green/30',  dot: 'bg-green' },
+  info:    { border: 'border-blue/30',      badge: 'bg-blue-dim text-blue border-blue/30',     dot: 'bg-blue'  },
+  warning: { border: 'border-amber/40',     badge: 'bg-amber-dim text-amber border-amber/30',  dot: 'bg-amber' },
+  alert:   { border: 'border-red/50',       badge: 'bg-red-dim text-red border-red/30',        dot: 'bg-red'   },
 }
 
 export function CampaignCard({ metrics: m, onSelect }: Props) {
@@ -27,7 +27,7 @@ export function CampaignCard({ metrics: m, onSelect }: Props) {
       className={`
       bg-bg-card border rounded-lg overflow-hidden
       transition-all duration-200 cursor-pointer
-      hover:border-blue-DEFAULT/50 hover:shadow-lg
+      hover:border-blue/50 hover:shadow-lg
       ${style.border}
       ${m.recommendation.level === 'alert' ? 'pulse-alert' : ''}
     `}>
@@ -108,9 +108,9 @@ export function CampaignCard({ metrics: m, onSelect }: Props) {
 
 function Metric({ label, value, highlight }: { label: string; value: string; highlight?: 'green' | 'red' }) {
   const color = highlight === 'green'
-    ? 'text-green-DEFAULT'
+    ? 'text-green'
     : highlight === 'red'
-    ? 'text-red-DEFAULT'
+    ? 'text-red'
     : 'text-text-primary'
 
   return (
