@@ -18,6 +18,12 @@ export default function LoginPage() {
     await signIn('google', { callbackUrl: '/dashboard' })
   }
 
+  // Solo identifica al usuario: los datos llegan por el acceso compartido (SHARED_ADS_USERS)
+  const handleBasicLogin = async () => {
+    setLoading(true)
+    await signIn('google', { callbackUrl: '/dashboard' }, { scope: 'openid email profile', prompt: 'select_account' })
+  }
+
   return (
     <main className="min-h-screen flex items-center justify-center bg-bg-base overflow-hidden">
 
@@ -112,6 +118,14 @@ export default function LoginPage() {
                 <span className="num tracking-widest text-xs font-bold">CONECTAR CON GOOGLE</span>
               </>
             )}
+          </button>
+
+          <button
+            onClick={handleBasicLogin}
+            disabled={loading || status === 'loading'}
+            className="mt-3 w-full text-center num text-[11px] text-text-secondary underline underline-offset-4 hover:text-text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Entrar sin conectar Google Ads (acceso compartido)
           </button>
 
           <p className="mt-4 text-[10px] text-text-tertiary text-center leading-relaxed num tracking-wide">

@@ -45,4 +45,5 @@ En **Overview** ves las tarjetas **Campaigns**, **Total Clicks**, **Total Cost**
 ## Errores frecuentes
 - **«Tu usuario no tiene acceso a ninguna cuenta de Google Ads»**: tu cuenta de Google no tiene acceso a ninguna cuenta. Pide acceso en Google Ads y vuelve a entrar.
 - **«Selecciona una cuenta en el panel izquierdo»**: no hay ninguna cuenta marcada en **Account**.
+- **Google muestra «Esta aplicación está bloqueada»**: pide al administrador de la app que te dé acceso compartido y entra con **Entrar sin conectar Google Ads (acceso compartido)**. Verás las cuentas de la agencia sin dar tu propio permiso.
 - **Aviso de error con el botón Reconectar cuenta**: el permiso de Google ha caducado o se ha revocado. Pulsa **Reconectar cuenta** y vuelve a dar el permiso.
