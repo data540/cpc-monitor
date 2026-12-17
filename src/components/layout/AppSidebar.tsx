@@ -18,7 +18,7 @@ export function NavItem({
 }) {
   const base = `flex items-center gap-3 px-3 py-2.5 rounded text-[13px] num font-medium tracking-wide transition-all w-full ${
     active
-      ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-l-2 border-cyan-DEFAULT'
+      ? 'bg-cyan/10 text-cyan border-l-2 border-cyan'
       : 'text-[#bbb] hover:text-white hover:bg-bg-hover border-l-2 border-transparent'
   }`
 
@@ -39,10 +39,10 @@ export function NavItem({
 // ── Account Selector ──────────────────────────────────────────
 
 const REGION_COLORS: Record<string, string> = {
-  ES:    'border-cyan-DEFAULT/60   text-cyan-DEFAULT   bg-cyan-DEFAULT/10',
+  ES:    'border-cyan/60   text-cyan   bg-cyan/10',
   EU:    'border-blue-400/60       text-blue-400       bg-blue-400/10',
-  USA:   'border-amber-DEFAULT/60  text-amber-DEFAULT  bg-amber-DEFAULT/10',
-  LATAM: 'border-green-DEFAULT/60  text-green-DEFAULT  bg-green-DEFAULT/10',
+  USA:   'border-amber/60  text-amber  bg-amber/10',
+  LATAM: 'border-green/60  text-green  bg-green/10',
   AF:    'border-purple-400/60     text-purple-400     bg-purple-400/10',
 }
 
@@ -71,10 +71,10 @@ function AccountSelector() {
 
   return (
     <div className="px-3 pt-3">
-      <p className="num text-[10px] text-cyan-DEFAULT tracking-[0.2em] uppercase px-1 mb-2 flex items-center justify-between">
+      <p className="num text-[10px] text-cyan tracking-[0.2em] uppercase px-1 mb-2 flex items-center justify-between">
         <span>Account</span>
         {selectedCount > 0 && (
-          <span className="bg-cyan-DEFAULT/20 text-cyan-DEFAULT rounded px-1.5 py-0.5 text-[9px]">
+          <span className="bg-cyan/20 text-cyan rounded px-1.5 py-0.5 text-[9px]">
             {selectedCount} sel.
           </span>
         )}
@@ -115,10 +115,10 @@ function AccountSelector() {
             return (
               <span
                 key={id}
-                className="num text-[9px] bg-cyan-DEFAULT/10 text-cyan-DEFAULT border border-cyan-DEFAULT/30 rounded px-1.5 py-0.5 flex items-center gap-1"
+                className="num text-[9px] bg-cyan/10 text-cyan border border-cyan/30 rounded px-1.5 py-0.5 flex items-center gap-1"
               >
                 <span className="truncate max-w-[90px]">{acc?.country ?? acc?.name ?? id}</span>
-                <button onClick={() => toggleAccount(id)} className="text-cyan-DEFAULT/60 hover:text-cyan-DEFAULT leading-none">×</button>
+                <button onClick={() => toggleAccount(id)} className="text-cyan/60 hover:text-cyan leading-none">×</button>
               </span>
             )
           })}
@@ -131,7 +131,7 @@ function AccountSelector() {
       {/* Toggle button */}
       <button
         onClick={() => { setOpen(o => !o); if (!open) refreshAccounts() }}
-        className="num text-[11px] w-full py-1.5 rounded border border-cyan-DEFAULT/30 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10 transition-colors tracking-wider flex items-center justify-center gap-2"
+        className="num text-[11px] w-full py-1.5 rounded border border-cyan/30 text-cyan hover:bg-cyan/10 transition-colors tracking-wider flex items-center justify-center gap-2"
       >
         <span>{open ? '▲' : '▼'}</span>
         <span>{open ? 'Cerrar' : 'Seleccionar cuenta'}</span>
@@ -147,7 +147,7 @@ function AccountSelector() {
               value={filter}
               onChange={e => setFilter(e.target.value)}
               placeholder="Buscar por nombre o país..."
-              className="num text-[11px] w-full bg-bg-base border border-bg-border focus:border-cyan-DEFAULT/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none transition-colors"
+              className="num text-[11px] w-full bg-bg-base border border-bg-border focus:border-cyan/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none transition-colors"
               autoFocus
             />
           </div>
@@ -170,16 +170,16 @@ function AccountSelector() {
                   key={account.id}
                   onClick={() => toggleAccount(account.id)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors border-b border-bg-border/50 last:border-0 ${
-                    selected ? 'bg-cyan-DEFAULT/5' : 'hover:bg-bg-hover'
+                    selected ? 'bg-cyan/5' : 'hover:bg-bg-hover'
                   }`}
                 >
                   <span className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors ${
-                    selected ? 'bg-cyan-DEFAULT border-cyan-DEFAULT text-bg-base' : 'border-[#444] text-transparent'
+                    selected ? 'bg-cyan border-cyan text-bg-base' : 'border-[#444] text-transparent'
                   }`}>
                     <span className="text-[9px] font-bold leading-none">✓</span>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={`num text-[11px] font-medium truncate ${selected ? 'text-cyan-DEFAULT' : 'text-text-primary'}`}>
+                    <p className={`num text-[11px] font-medium truncate ${selected ? 'text-cyan' : 'text-text-primary'}`}>
                       {account.name}
                     </p>
                     <p className="num text-[9px] text-text-tertiary">{account.id} · {account.currency}</p>
@@ -232,7 +232,7 @@ export function AppSidebar({
         <div className="flex items-center gap-2.5">
           <img src="/icon.svg" alt="CPC Monitor" className="w-7 h-7 rounded" />
           <div>
-            <p className="num text-[12px] font-bold text-cyan-DEFAULT tracking-[0.15em]">CPC_MONITOR</p>
+            <p className="num text-[12px] font-bold text-cyan tracking-[0.15em]">CPC_MONITOR</p>
             <p className="num text-[9px] text-text-tertiary tracking-wider mt-0.5">V0.2_ACTIVE</p>
           </div>
         </div>
@@ -295,7 +295,7 @@ export function AppSidebar({
             href="/dashboard/guia"
             title="Guía de la aplicación"
             aria-label="Abrir la guía de la aplicación"
-            className="w-7 h-7 rounded-full border-2 border-cyan-DEFAULT/60 text-cyan-DEFAULT bg-cyan-DEFAULT/10 hover:bg-cyan-DEFAULT/25 hover:border-cyan-DEFAULT transition-all flex items-center justify-center num text-[13px] font-bold flex-shrink-0 shadow-[0_0_8px_rgba(0,200,200,0.3)]"
+            className="w-7 h-7 rounded-full border-2 border-cyan/60 text-cyan bg-cyan/10 hover:bg-cyan/25 hover:border-cyan transition-all flex items-center justify-center num text-[13px] font-bold flex-shrink-0 shadow-[0_0_8px_rgba(0,200,200,0.3)]"
           >
             ?
           </Link>

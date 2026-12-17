@@ -87,13 +87,13 @@ export default function ConfigPage() {
                 {configs.map(c => (
                   <tr key={c.campaignName} className="border-b border-bg-border last:border-0 hover:bg-bg-hover transition-colors">
                     <td className="px-4 py-3 text-sm text-text-primary">{c.campaignName}</td>
-                    <td className="px-4 py-3 num text-sm text-amber-DEFAULT text-right font-medium">
+                    <td className="px-4 py-3 num text-sm text-amber text-right font-medium">
                       {c.cpcCeiling.toFixed(2)} €
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => remove(c.campaignName)}
-                        className="num text-xs text-text-tertiary hover:text-red-DEFAULT transition-colors"
+                        className="num text-xs text-text-tertiary hover:text-red transition-colors"
                       >
                         Eliminar
                       </button>
@@ -133,12 +133,12 @@ export default function ConfigPage() {
             <button
               onClick={save}
               disabled={saving || !newName.trim() || !newValue}
-              className="num text-xs bg-amber-dim border border-amber-DEFAULT/40 text-amber-DEFAULT hover:bg-amber-DEFAULT/10 px-4 py-2 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              className="num text-xs bg-amber-dim border border-amber/40 text-amber hover:bg-amber/10 px-4 py-2 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             >
               {saving ? 'Guardando...' : 'Guardar'}
             </button>
           </div>
-          {msg && <p className="num text-xs text-green-DEFAULT mt-3">{msg}</p>}
+          {msg && <p className="num text-xs text-green mt-3">{msg}</p>}
         </div>
       </main>
     </div>

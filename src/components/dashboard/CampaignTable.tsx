@@ -54,20 +54,20 @@ const DEFAULT_WIDTHS: Record<string, number> = {
 }
 
 const LEVEL_COLOR: Record<string, string> = {
-  ok:      'text-green-DEFAULT',
+  ok:      'text-green',
   info:    'text-text-secondary',
-  warning: 'text-amber-DEFAULT',
-  alert:   'text-red-DEFAULT',
+  warning: 'text-amber',
+  alert:   'text-red',
 }
 
 // Rango de severidad para ordenar Estado de mayor (alert) a menor (ok)
 const SEVERITY_RANK: Record<Level, number> = { alert: 3, warning: 2, info: 1, ok: 0 }
 
 const LEVEL_META: { level: Level; label: string; text: string; bg: string; border: string }[] = [
-  { level: 'alert',   label: 'ALERTA', text: 'text-red-DEFAULT',   bg: 'bg-red-dim',   border: 'border-red-DEFAULT/25' },
-  { level: 'warning', label: 'AVISO',  text: 'text-amber-DEFAULT', bg: 'bg-amber-dim', border: 'border-amber-DEFAULT/25' },
-  { level: 'info',    label: 'INFO',   text: 'text-blue-DEFAULT',  bg: 'bg-blue-dim',  border: 'border-blue-DEFAULT/25' },
-  { level: 'ok',      label: 'ACTIVE', text: 'text-green-DEFAULT', bg: 'bg-green-dim', border: 'border-green-DEFAULT/25' },
+  { level: 'alert',   label: 'ALERTA', text: 'text-red',   bg: 'bg-red-dim',   border: 'border-red/25' },
+  { level: 'warning', label: 'AVISO',  text: 'text-amber', bg: 'bg-amber-dim', border: 'border-amber/25' },
+  { level: 'info',    label: 'INFO',   text: 'text-blue',  bg: 'bg-blue-dim',  border: 'border-blue/25' },
+  { level: 'ok',      label: 'ACTIVE', text: 'text-green', bg: 'bg-green-dim', border: 'border-green/25' },
 ]
 
 // Columnas numéricas disponibles para el filtro avanzado (> / < / =)
@@ -360,7 +360,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
               value={newCpc}
               onChange={e => setNewCpc(e.target.value)}
               placeholder="0.00"
-              className="num text-sm w-24 bg-bg-card border border-bg-border focus:border-cyan-DEFAULT/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none transition-colors"
+              className="num text-sm w-24 bg-bg-card border border-bg-border focus:border-cyan/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none transition-colors"
             />
             <button
               onClick={handleSend}
@@ -377,7 +377,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
           </div>
         </div>
         {sendResult && (
-          <p className={clsx('num text-xs mt-1 px-1', sendResult.startsWith('✓') && !sendResult.includes('Error') ? 'text-green-DEFAULT' : 'text-red-DEFAULT')}>
+          <p className={clsx('num text-xs mt-1 px-1', sendResult.startsWith('✓') && !sendResult.includes('Error') ? 'text-green' : 'text-red')}>
             {sendResult}
           </p>
         )}
@@ -393,7 +393,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Buscar campaña..."
-              className="w-full pl-8 pr-3 py-2 text-xs num bg-bg-card border border-bg-border focus:border-cyan-DEFAULT/40 rounded text-white placeholder-text-tertiary outline-none transition-colors"
+              className="w-full pl-8 pr-3 py-2 text-xs num bg-bg-card border border-bg-border focus:border-cyan/40 rounded text-white placeholder-text-tertiary outline-none transition-colors"
             />
             {search && (
               <button
@@ -429,7 +429,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
               className={clsx(
                 'num text-[10px] px-3 py-1.5 rounded-sm border tracking-widest uppercase transition-colors',
                 numericFilters.length > 0
-                  ? 'bg-cyan-DEFAULT/10 border-cyan-DEFAULT/30 text-cyan-DEFAULT'
+                  ? 'bg-cyan/10 border-cyan/30 text-cyan'
                   : 'border-bg-border text-text-tertiary hover:text-text-secondary'
               )}
             >
@@ -465,7 +465,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                     value={draftValue}
                     onChange={e => setDraftValue(e.target.value)}
                     placeholder="Valor"
-                    className="num text-xs flex-1 bg-bg-surface border border-bg-border focus:border-cyan-DEFAULT/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none"
+                    className="num text-xs flex-1 bg-bg-surface border border-bg-border focus:border-cyan/60 rounded px-2 py-1.5 text-text-primary placeholder-text-tertiary outline-none"
                   />
                   <button
                     onClick={addNumericFilter}
@@ -523,7 +523,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                   checked={allChecked}
                   ref={el => { if (el) el.indeterminate = someChecked }}
                   onChange={toggleAll}
-                  className="accent-cyan-DEFAULT cursor-pointer"
+                  className="accent-cyan cursor-pointer"
                 />
               </th>
 
@@ -595,7 +595,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                   onClick={() => onSelectCampaign?.(m)}
                   className={clsx(
                     'cursor-pointer transition-colors',
-                    isSelected ? 'bg-cyan-DEFAULT/5 hover:bg-cyan-DEFAULT/8' : 'hover:bg-[#111]'
+                    isSelected ? 'bg-cyan/5 hover:bg-cyan/10' : 'hover:bg-[#111]'
                   )}
                 >
                   {/* Checkbox */}
@@ -605,7 +605,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                       type="checkbox"
                       checked={isSelected}
                       readOnly
-                      className="accent-cyan-DEFAULT cursor-pointer"
+                      className="accent-cyan cursor-pointer"
                     />
                   </td>
 
@@ -629,9 +629,9 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                     {m.cpcUsagePct !== null ? (
                       <span className={clsx(
                         'font-medium',
-                        usagePct >= 95 ? 'text-red-DEFAULT' :
-                        usagePct >= 80 ? 'text-amber-DEFAULT' :
-                        'text-green-DEFAULT'
+                        usagePct >= 95 ? 'text-red' :
+                        usagePct >= 80 ? 'text-amber' :
+                        'text-green'
                       )}>
                         {m.cpcUsagePct.toFixed(1)}%
                       </span>
@@ -690,7 +690,7 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                     {m.realRoas !== null ? (
                       <span className={clsx(
                         'font-medium',
-                        m.targetRoas && m.realRoas >= m.targetRoas ? 'text-green-DEFAULT' : 'text-amber-DEFAULT'
+                        m.targetRoas && m.realRoas >= m.targetRoas ? 'text-green' : 'text-amber'
                       )}>
                         {m.realRoas.toFixed(2)}
                       </span>
@@ -713,8 +713,8 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                           {spendVsEstPct !== null ? (
                             <span className={clsx(
                               'font-medium',
-                              spendVsEstPct > 100 ? 'text-red-DEFAULT' :
-                              spendVsEstPct > 90  ? 'text-amber-DEFAULT' : 'text-green-DEFAULT'
+                              spendVsEstPct > 100 ? 'text-red' :
+                              spendVsEstPct > 90  ? 'text-amber' : 'text-green'
                             )}>
                               {spendVsEstPct.toFixed(1)}%
                             </span>
@@ -729,17 +729,17 @@ export function CampaignTable({ metrics, customerId, numDays, onRefresh, onSelec
                     <div className="flex flex-col gap-1">
                       <span className={clsx(
                         'num text-[9px] px-1.5 py-0.5 rounded-sm inline-flex items-center gap-1 w-fit tracking-wider uppercase border',
-                        m.recommendation.level === 'ok'      && 'bg-green-dim text-green-DEFAULT border-green-DEFAULT/25',
-                        m.recommendation.level === 'info'    && 'bg-blue-dim text-blue-DEFAULT border-blue-DEFAULT/25',
-                        m.recommendation.level === 'warning' && 'bg-amber-dim text-amber-DEFAULT border-amber-DEFAULT/25',
-                        m.recommendation.level === 'alert'   && 'bg-red-dim text-red-DEFAULT border-red-DEFAULT/25',
+                        m.recommendation.level === 'ok'      && 'bg-green-dim text-green border-green/25',
+                        m.recommendation.level === 'info'    && 'bg-blue-dim text-blue border-blue/25',
+                        m.recommendation.level === 'warning' && 'bg-amber-dim text-amber border-amber/25',
+                        m.recommendation.level === 'alert'   && 'bg-red-dim text-red border-red/25',
                       )}>
                         <span className={clsx(
                           'w-1 h-1 rounded-full inline-block',
-                          m.recommendation.level === 'ok'      && 'bg-green-DEFAULT',
-                          m.recommendation.level === 'info'    && 'bg-blue-DEFAULT',
-                          m.recommendation.level === 'warning' && 'bg-amber-DEFAULT',
-                          m.recommendation.level === 'alert'   && 'bg-red-DEFAULT',
+                          m.recommendation.level === 'ok'      && 'bg-green',
+                          m.recommendation.level === 'info'    && 'bg-blue',
+                          m.recommendation.level === 'warning' && 'bg-amber',
+                          m.recommendation.level === 'alert'   && 'bg-red',
                         )} />
                         {m.recommendation.level === 'ok'      && 'ACTIVE'}
                         {m.recommendation.level === 'info'    && 'INFO'}

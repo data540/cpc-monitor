@@ -39,9 +39,9 @@ function roasStatus(roas: number | null, target: number | null): 'above' | 'near
 function StatusBadge({ status }: { status: 'above' | 'near' | 'below' | 'none' }) {
   if (status === 'none') return null
   const cfg = {
-    above: { cls: 'bg-green-DEFAULT/10 text-green-DEFAULT border-green-DEFAULT/30',              lbl: 'OK' },
-    near:  { cls: 'bg-amber-DEFAULT/10 text-amber-DEFAULT border-amber-DEFAULT/30',              lbl: 'NEAR' },
-    below: { cls: 'bg-red-DEFAULT/10 text-red-DEFAULT border-red-DEFAULT/30 pulse-alert',        lbl: 'BAJO' },
+    above: { cls: 'bg-green/10 text-green border-green/30',              lbl: 'OK' },
+    near:  { cls: 'bg-amber/10 text-amber border-amber/30',              lbl: 'NEAR' },
+    below: { cls: 'bg-red/10 text-red border-red/30 pulse-alert',        lbl: 'BAJO' },
   }[status]
   return <span className={`num text-[9px] px-2 py-0.5 rounded-sm border tracking-widest shrink-0 ${cfg.cls}`}>{cfg.lbl}</span>
 }
@@ -203,7 +203,7 @@ export function RoasTrackerClient({ user }: Props) {
             </div>
             <div className="flex items-center gap-3">
               {belowTarget > 0 && (
-                <span className="num text-[10px] bg-red-DEFAULT/10 text-red-DEFAULT border border-red-DEFAULT/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
+                <span className="num text-[10px] bg-red/10 text-red border border-red/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
                   {belowTarget} POR DEBAJO
                 </span>
               )}
@@ -216,8 +216,8 @@ export function RoasTrackerClient({ user }: Props) {
 
         <main className="px-6 py-6 flex-1 space-y-6">
           {error && (
-            <div className="bg-red-DEFAULT/10 border border-red-DEFAULT/30 rounded-lg px-4 py-3">
-              <p className="num text-xs text-red-DEFAULT">{error}</p>
+            <div className="bg-red/10 border border-red/30 rounded-lg px-4 py-3">
+              <p className="num text-xs text-red">{error}</p>
             </div>
           )}
 
@@ -228,19 +228,19 @@ export function RoasTrackerClient({ user }: Props) {
                 label: 'ROAS Medio',
                 value: avgRoas !== null ? `${avgRoas.toFixed(2)}x` : '—',
                 sub:   `${roasCampaigns.length} campañas`,
-                color: 'text-cyan-DEFAULT',
+                color: 'text-cyan',
               },
               {
                 label: 'Por Encima Target',
                 value: String(aboveTarget),
                 sub:   'Rindiendo bien',
-                color: 'text-green-DEFAULT',
+                color: 'text-green',
               },
               {
                 label: 'Por Debajo Target',
                 value: String(belowTarget),
                 sub:   belowTarget > 0 ? 'Revisar urgente' : 'Sin alertas',
-                color: belowTarget > 0 ? 'text-red-DEFAULT' : 'text-text-secondary',
+                color: belowTarget > 0 ? 'text-red' : 'text-text-secondary',
               },
               {
                 label: 'Coste Total',

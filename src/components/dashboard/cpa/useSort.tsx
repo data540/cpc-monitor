@@ -41,7 +41,7 @@ export function SortTh<T>({ s, k, label, align = 'right', title, className = '' 
   const active = s.key === k
   return (
     <th onClick={() => s.toggle(k)} title={title ?? 'Ordenar'}
-      className={`py-2 px-2 cursor-pointer select-none whitespace-nowrap transition-colors hover:text-text-primary ${align === 'left' ? 'text-left' : 'text-right'} ${active ? 'text-cyan-DEFAULT' : ''} ${className}`}>
+      className={`py-2 px-2 cursor-pointer select-none whitespace-nowrap transition-colors hover:text-text-primary ${align === 'left' ? 'text-left' : 'text-right'} ${active ? 'text-cyan' : ''} ${className}`}>
       {label}
       <span className={`ml-1 ${active ? '' : 'opacity-40'}`}>{active ? (s.dir === -1 ? '↓' : '↑') : '↕'}</span>
     </th>

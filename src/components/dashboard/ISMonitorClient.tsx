@@ -31,9 +31,9 @@ function isStatus(is: number | null): 'ok' | 'warning' | 'alert' {
 
 function StatusBadge({ status }: { status: 'ok' | 'warning' | 'alert' }) {
   const styles = {
-    ok:      'bg-green-DEFAULT/10 text-green-DEFAULT border-green-DEFAULT/30',
-    warning: 'bg-amber-DEFAULT/10 text-amber-DEFAULT border-amber-DEFAULT/30',
-    alert:   'bg-red-DEFAULT/10   text-red-DEFAULT   border-red-DEFAULT/30   pulse-alert',
+    ok:      'bg-green/10 text-green border-green/30',
+    warning: 'bg-amber/10 text-amber border-amber/30',
+    alert:   'bg-red/10   text-red   border-red/30   pulse-alert',
   }[status]
   const labels = { ok: 'OK', warning: 'WARN', alert: 'ALERT' }
   return (
@@ -211,7 +211,7 @@ export function ISMonitorClient({ user }: Props) {
             </div>
             <div className="flex items-center gap-3">
               {alerts > 0 && (
-                <span className="num text-[10px] bg-red-dim text-red-DEFAULT border border-red-DEFAULT/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
+                <span className="num text-[10px] bg-red-dim text-red border border-red/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
                   {alerts} ALERT{alerts > 1 ? 'S' : ''}
                 </span>
               )}
@@ -225,7 +225,7 @@ export function ISMonitorClient({ user }: Props) {
         <main className="px-6 py-6 flex-1">
 
           {error && (
-            <div className="mb-5 bg-red-dim border border-red-DEFAULT/30 rounded px-4 py-3 text-sm text-red-DEFAULT">
+            <div className="mb-5 bg-red-dim border border-red/30 rounded px-4 py-3 text-sm text-red">
               <span className="font-medium num tracking-wider">ERROR: </span>{error}
             </div>
           )}
@@ -249,9 +249,9 @@ export function ISMonitorClient({ user }: Props) {
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">Avg IS</p>
                     <p className={`num text-2xl font-bold mb-1 ${
                       avgIS === null ? 'text-text-tertiary'
-                      : avgIS >= 0.8 ? 'text-green-DEFAULT'
-                      : avgIS >= 0.5 ? 'text-amber-DEFAULT'
-                      : 'text-red-DEFAULT'
+                      : avgIS >= 0.8 ? 'text-green'
+                      : avgIS >= 0.5 ? 'text-amber'
+                      : 'text-red'
                     }`}>
                       {avgIS !== null ? `${Math.round(avgIS * 100)}%` : '—'}
                     </p>
@@ -262,7 +262,7 @@ export function ISMonitorClient({ user }: Props) {
                   {/* IS Perdido Presupuesto */}
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">IS Perdido Presupuesto</p>
-                    <p className="num text-2xl font-bold text-amber-DEFAULT mb-1">
+                    <p className="num text-2xl font-bold text-amber mb-1">
                       {avgLostBudget !== null ? `${Math.round(avgLostBudget * 100)}%` : '—'}
                     </p>
                     <p className="num text-[10px] text-text-tertiary">Avg entre campañas</p>
@@ -270,7 +270,7 @@ export function ISMonitorClient({ user }: Props) {
                   {/* IS Perdido Ranking */}
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">IS Perdido Ranking</p>
-                    <p className="num text-2xl font-bold text-red-DEFAULT mb-1">
+                    <p className="num text-2xl font-bold text-red mb-1">
                       {avgLostRank !== null ? `${Math.round(avgLostRank * 100)}%` : '—'}
                     </p>
                     <p className="num text-[10px] text-text-tertiary">Avg entre campañas</p>
@@ -278,16 +278,16 @@ export function ISMonitorClient({ user }: Props) {
                   {/* Estado campañas */}
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">Estado</p>
-                    <p className="num text-2xl font-bold text-cyan-DEFAULT mb-1">{metrics.length}</p>
+                    <p className="num text-2xl font-bold text-cyan mb-1">{metrics.length}</p>
                     <div className="flex gap-2 flex-wrap">
                       {alerts > 0 && (
-                        <span className="num text-[9px] text-red-DEFAULT">{alerts} alerta{alerts > 1 ? 's' : ''}</span>
+                        <span className="num text-[9px] text-red">{alerts} alerta{alerts > 1 ? 's' : ''}</span>
                       )}
                       {warnings > 0 && (
-                        <span className="num text-[9px] text-amber-DEFAULT">{warnings} warning{warnings > 1 ? 's' : ''}</span>
+                        <span className="num text-[9px] text-amber">{warnings} warning{warnings > 1 ? 's' : ''}</span>
                       )}
                       {alerts === 0 && warnings === 0 && (
-                        <span className="num text-[9px] text-green-DEFAULT">todo OK</span>
+                        <span className="num text-[9px] text-green">todo OK</span>
                       )}
                     </div>
                   </div>
@@ -301,9 +301,9 @@ export function ISMonitorClient({ user }: Props) {
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="num text-[10px] text-text-tertiary tracking-widest uppercase">IS Breakdown por Campaña</h3>
                       <div className="flex gap-3 text-[9px] num text-text-tertiary">
-                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-DEFAULT inline-block" /> IS Real</span>
-                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-DEFAULT inline-block" /> Lost Budget</span>
-                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-DEFAULT inline-block" /> Lost Rank</span>
+                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan inline-block" /> IS Real</span>
+                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber inline-block" /> Lost Budget</span>
+                        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red inline-block" /> Lost Rank</span>
                       </div>
                     </div>
                     <ResponsiveContainer width="100%" height={180}>
@@ -336,7 +336,7 @@ export function ISMonitorClient({ user }: Props) {
                             onClick={() => setSortBy(s)}
                             className={`num text-[9px] px-2 py-0.5 rounded border transition-colors tracking-wider ${
                               sortBy === s
-                                ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-cyan-DEFAULT/30'
+                                ? 'bg-cyan/10 text-cyan border-cyan/30'
                                 : 'text-text-tertiary border-bg-border hover:text-text-secondary'
                             }`}
                           >
@@ -355,7 +355,7 @@ export function ISMonitorClient({ user }: Props) {
                             key={m.campaignId}
                             onClick={() => setSelectedId(isSelected ? null : m.campaignId)}
                             className={`px-4 py-3 cursor-pointer transition-colors ${
-                              isSelected ? 'bg-cyan-DEFAULT/5' : 'hover:bg-bg-hover'
+                              isSelected ? 'bg-cyan/5' : 'hover:bg-bg-hover'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-4 mb-2">
@@ -378,15 +378,15 @@ export function ISMonitorClient({ user }: Props) {
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                               <div>
-                                <p className="num text-[9px] text-cyan-DEFAULT mb-0.5 tracking-wider">IS REAL</p>
+                                <p className="num text-[9px] text-cyan mb-0.5 tracking-wider">IS REAL</p>
                                 <ISBar value={m.isActual ?? 0} color="#00D4FF" />
                               </div>
                               <div>
-                                <p className="num text-[9px] text-amber-DEFAULT mb-0.5 tracking-wider">LOST BUDGET</p>
+                                <p className="num text-[9px] text-amber mb-0.5 tracking-wider">LOST BUDGET</p>
                                 <ISBar value={m.isLostBudget ?? 0} color="#F59E0B" />
                               </div>
                               <div>
-                                <p className="num text-[9px] text-red-DEFAULT mb-0.5 tracking-wider">LOST RANK</p>
+                                <p className="num text-[9px] text-red mb-0.5 tracking-wider">LOST RANK</p>
                                 <ISBar value={m.isLostRank ?? 0} color="#EF4444" />
                               </div>
                             </div>
@@ -415,13 +415,13 @@ export function ISMonitorClient({ user }: Props) {
                         </h3>
                         <div className="flex gap-4 text-[10px] num text-text-tertiary">
                           <span className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-sm bg-cyan-DEFAULT inline-block" /> IS Real
+                            <span className="w-2.5 h-2.5 rounded-sm bg-cyan inline-block" /> IS Real
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-sm bg-green-DEFAULT inline-block" /> Top IS
+                            <span className="w-2.5 h-2.5 rounded-sm bg-green inline-block" /> Top IS
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-sm bg-amber-DEFAULT inline-block" /> Abs Top IS
+                            <span className="w-2.5 h-2.5 rounded-sm bg-amber inline-block" /> Abs Top IS
                           </span>
                         </div>
                       </div>
@@ -435,8 +435,8 @@ export function ISMonitorClient({ user }: Props) {
                             <div
                               key={m.campaignId}
                               className={`bg-bg-base border rounded-md p-4 transition-colors ${
-                                cardStatus === 'alert'   ? 'border-red-DEFAULT/40'
-                                : cardStatus === 'warning' ? 'border-amber-DEFAULT/30'
+                                cardStatus === 'alert'   ? 'border-red/40'
+                                : cardStatus === 'warning' ? 'border-amber/30'
                                 : 'border-bg-border'
                               }`}
                             >
@@ -451,12 +451,12 @@ export function ISMonitorClient({ user }: Props) {
                               {/* IS Real */}
                               <div className="mb-3">
                                 <div className="flex justify-between items-center mb-1.5">
-                                  <span className="num text-[10px] text-cyan-DEFAULT tracking-wider">IS REAL</span>
-                                  <span className="num text-sm font-bold text-cyan-DEFAULT">{Math.round(isVal * 100)}%</span>
+                                  <span className="num text-[10px] text-cyan tracking-wider">IS REAL</span>
+                                  <span className="num text-sm font-bold text-cyan">{Math.round(isVal * 100)}%</span>
                                 </div>
                                 <div className="h-2.5 bg-bg-border rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-cyan-DEFAULT rounded-full transition-all duration-700"
+                                    className="h-full bg-cyan rounded-full transition-all duration-700"
                                     style={{ width: `${isVal * 100}%` }}
                                   />
                                 </div>
@@ -465,12 +465,12 @@ export function ISMonitorClient({ user }: Props) {
                               {/* Top IS */}
                               <div className="mb-3">
                                 <div className="flex justify-between items-center mb-1.5">
-                                  <span className="num text-[10px] text-green-DEFAULT tracking-wider">TOP IS</span>
-                                  <span className="num text-sm font-bold text-green-DEFAULT">{Math.round(topVal * 100)}%</span>
+                                  <span className="num text-[10px] text-green tracking-wider">TOP IS</span>
+                                  <span className="num text-sm font-bold text-green">{Math.round(topVal * 100)}%</span>
                                 </div>
                                 <div className="h-2.5 bg-bg-border rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-green-DEFAULT rounded-full transition-all duration-700"
+                                    className="h-full bg-green rounded-full transition-all duration-700"
                                     style={{ width: `${topVal * 100}%` }}
                                   />
                                 </div>
@@ -479,12 +479,12 @@ export function ISMonitorClient({ user }: Props) {
                               {/* Abs Top IS */}
                               <div>
                                 <div className="flex justify-between items-center mb-1.5">
-                                  <span className="num text-[10px] text-amber-DEFAULT tracking-wider">ABS TOP IS</span>
-                                  <span className="num text-sm font-bold text-amber-DEFAULT">{Math.round(absTopVal * 100)}%</span>
+                                  <span className="num text-[10px] text-amber tracking-wider">ABS TOP IS</span>
+                                  <span className="num text-sm font-bold text-amber">{Math.round(absTopVal * 100)}%</span>
                                 </div>
                                 <div className="h-2.5 bg-bg-border rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-amber-DEFAULT rounded-full transition-all duration-700"
+                                    className="h-full bg-amber rounded-full transition-all duration-700"
                                     style={{ width: `${absTopVal * 100}%` }}
                                   />
                                 </div>

@@ -11,7 +11,7 @@ import { Btn, Card } from './ui'
 
 export interface AiResult { analysis: RoasAiAnalysis; model: string; usage: AiUsage | null }
 
-const PRIO_CLS = { alta: 'text-red-DEFAULT border-red-DEFAULT/40', media: 'text-amber-DEFAULT border-amber-DEFAULT/40', baja: 'text-cyan-DEFAULT border-cyan-DEFAULT/40' }
+const PRIO_CLS = { alta: 'text-red border-red/40', media: 'text-amber border-amber/40', baja: 'text-cyan border-cyan/40' }
 const PRIO_ORDER = { alta: 0, media: 1, baja: 2 }
 const Pill = ({ p }: { p: keyof typeof PRIO_CLS }) => <span className={`num text-[10px] uppercase tracking-widest border rounded px-1.5 py-0.5 ${PRIO_CLS[p]}`}>{p}</span>
 
@@ -37,7 +37,7 @@ export function AiTab({ clientName, a, alerts, choice, result, busy, error, onRu
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
   const ai = result?.analysis
-  const scoreCls = !ai ? '' : ai.score >= 80 ? 'text-green-DEFAULT' : ai.score >= 60 ? 'text-amber-DEFAULT' : 'text-red-DEFAULT'
+  const scoreCls = !ai ? '' : ai.score >= 80 ? 'text-green' : ai.score >= 60 ? 'text-amber' : 'text-red'
 
   return (
     <div className="space-y-4">
@@ -55,7 +55,7 @@ export function AiTab({ clientName, a, alerts, choice, result, busy, error, onRu
               Analiza los {a.windows.cur.days} días seleccionados: grupos, acumulado del año, campañas que cumplen y que no, y alertas. Suele tardar entre 20 s y 2 min.
             </span>
           </div>
-          {error && <p className="num text-[12px] text-red-DEFAULT">{error}</p>}
+          {error && <p className="num text-[12px] text-red">{error}</p>}
           <p className="num text-[11px] text-text-soft">El informe se puede descargar con o sin análisis de IA; si lo has ejecutado, lo incluye.</p>
         </div>
       </Card>
@@ -85,7 +85,7 @@ export function AiTab({ clientName, a, alerts, choice, result, busy, error, onRu
                     <span className="num text-[11px] text-text-soft ml-auto">{x.scope} · confianza {x.confidence}</span>
                   </div>
                   <p className="text-[13px] text-text-secondary mt-1">{x.action}</p>
-                  <p className="num text-[11px] text-cyan-DEFAULT mt-1">Impacto esperado: {x.expectedImpact}</p>
+                  <p className="num text-[11px] text-cyan mt-1">Impacto esperado: {x.expectedImpact}</p>
                 </div>
               ))}
             </div>
@@ -97,7 +97,7 @@ export function AiTab({ clientName, a, alerts, choice, result, busy, error, onRu
                 {ai.offTrack.map((x, i) => (
                   <div key={i} className="border-b border-bg-border/50 pb-2">
                     <p className="text-[13px] text-text-primary font-bold">{x.campaign} <span className="num text-[11px] text-text-soft font-normal">· {x.account}</span></p>
-                    <p className="num text-[11px] text-red-DEFAULT">{x.gap}</p>
+                    <p className="num text-[11px] text-red">{x.gap}</p>
                     <p className="text-[12px] text-text-secondary"><strong>Causa:</strong> {x.cause}</p>
                     <p className="text-[12px] text-text-secondary"><strong>Acción:</strong> {x.action}</p>
                   </div>

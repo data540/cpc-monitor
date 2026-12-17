@@ -22,7 +22,7 @@ export function Seg<T extends string | number>({ value, options, onChange }: { v
     <div className="flex border border-bg-line rounded-md overflow-hidden divide-x divide-bg-line">
       {options.map(o => (
         <button key={String(o.v)} onClick={() => onChange(o.v)}
-          className={`num text-[12px] px-3.5 py-2 tracking-wide transition-colors ${value === o.v ? 'bg-cyan-DEFAULT/20 text-cyan-DEFAULT font-bold' : 'text-text-soft hover:text-text-primary hover:bg-bg-hover'}`}>
+          className={`num text-[12px] px-3.5 py-2 tracking-wide transition-colors ${value === o.v ? 'bg-cyan/20 text-cyan font-bold' : 'text-text-soft hover:text-text-primary hover:bg-bg-hover'}`}>
           {o.l}
         </button>
       ))}
@@ -37,8 +37,8 @@ export function Empty({ text }: { text: string }) {
 export function Btn({ children, onClick, disabled, variant = 'normal', type = 'button' }: {
   children: ReactNode; onClick?: () => void; disabled?: boolean; variant?: 'normal' | 'primary' | 'danger'; type?: 'button' | 'submit'
 }) {
-  const cls = variant === 'primary' ? 'border-cyan-DEFAULT/60 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10'
-    : variant === 'danger' ? 'border-red-DEFAULT/50 text-red-DEFAULT hover:bg-red-DEFAULT/10'
+  const cls = variant === 'primary' ? 'border-cyan/60 text-cyan hover:bg-cyan/10'
+    : variant === 'danger' ? 'border-red/50 text-red hover:bg-red/10'
     : 'border-bg-line text-text-primary hover:bg-bg-hover'
   return (
     <button type={type} onClick={onClick} disabled={disabled}

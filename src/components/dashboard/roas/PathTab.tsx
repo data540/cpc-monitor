@@ -35,13 +35,13 @@ function YearClose({ a }: { a: RoasAnalysis }) {
                 <td className="py-1.5 px-2 text-text-primary">{TYPE_LABEL[y.type]}</td>
                 <td className="py-1.5 px-2 text-right">{fmtEur(y.cost)}</td>
                 <td className="py-1.5 px-2 text-right text-text-soft">{a.partial ? '—' : fmtEur(y.planCostToDate)}</td>
-                <td className={`py-1.5 px-2 text-right ${pace !== null && Math.abs(pace) >= 0.15 ? 'text-amber-DEFAULT' : ''}`}>{pace === null ? '—' : `${pace >= 0 ? '+' : ''}${fmtPct(pace, 0)}`}</td>
+                <td className={`py-1.5 px-2 text-right ${pace !== null && Math.abs(pace) >= 0.15 ? 'text-amber' : ''}`}>{pace === null ? '—' : `${pace >= 0 ? '+' : ''}${fmtPct(pace, 0)}`}</td>
                 <td className="py-1.5 px-2 text-right text-text-primary">{fmtRoas(y.roas)}</td>
                 <td className="py-1.5 px-2 text-right">{fmtRoas(y.targetToDate)}</td>
                 <td className="py-1.5 px-2 text-right text-text-soft">{fmtRoas(y.annualTarget)}</td>
                 <td className="py-1.5 px-2 text-right">
-                  {y.requiredRest === null ? '—' : y.requiredRest <= 0 ? <span className="text-green-DEFAULT">ya alcanzado</span>
-                    : <span className={y.annualTarget && y.requiredRest > y.annualTarget * 1.2 ? 'text-red-DEFAULT' : 'text-text-primary'}>{fmtRoas(y.requiredRest)}</span>}
+                  {y.requiredRest === null ? '—' : y.requiredRest <= 0 ? <span className="text-green">ya alcanzado</span>
+                    : <span className={y.annualTarget && y.requiredRest > y.annualTarget * 1.2 ? 'text-red' : 'text-text-primary'}>{fmtRoas(y.requiredRest)}</span>}
                 </td>
                 <td className="py-1.5 px-2"><LightBadge light={y.light} /></td>
               </tr>
@@ -101,9 +101,9 @@ function Reallocation({ a }: { a: RoasAnalysis }) {
                 <p className="num text-[10px] text-text-soft uppercase tracking-widest">ROAS total actual</p>
                 <p className="num text-xl font-bold text-text-primary">{fmtRoas(a.total.roas)}</p>
               </div>
-              <div className="border border-cyan-DEFAULT/40 rounded-md p-3">
+              <div className="border border-cyan/40 rounded-md p-3">
                 <p className="num text-[10px] text-text-soft uppercase tracking-widest">ROAS total simulado</p>
-                <p className="num text-xl font-bold text-cyan-DEFAULT">{fmtRoas(newRoas)} <span className="text-[13px]">({pts(newRoas, a.total.roas)})</span></p>
+                <p className="num text-xl font-bold text-cyan">{fmtRoas(newRoas)} <span className="text-[13px]">({pts(newRoas, a.total.roas)})</span></p>
               </div>
               <div className="border border-bg-border rounded-md p-3">
                 <p className="num text-[10px] text-text-soft uppercase tracking-widest">Frente al objetivo {fmtRoas(a.total.target)}</p>
@@ -162,8 +162,8 @@ function CampaignImpact({ a }: { a: RoasAnalysis }) {
                 <td className="py-1.5 px-2 text-right">{fmtEur(c.costEur)}</td>
                 <td className="py-1.5 px-2 text-right">{fmtRoas(c.roas)} <span className="text-text-soft">/ {fmtRoas(c.target)}</span></td>
                 <td className="py-1.5 px-2 text-right text-text-primary">{fmtEur(gain)}</td>
-                <td className="py-1.5 px-2 text-right">{fmtRoas(typeIfTarget)} <span className="text-green-DEFAULT text-[11px]">{pts(typeIfTarget, t.roas)}</span></td>
-                <td className="py-1.5 px-2 text-right">{fmtRoas(totalIfTarget)} <span className="text-green-DEFAULT text-[11px]">{pts(totalIfTarget, a.total.roas)}</span></td>
+                <td className="py-1.5 px-2 text-right">{fmtRoas(typeIfTarget)} <span className="text-green text-[11px]">{pts(typeIfTarget, t.roas)}</span></td>
+                <td className="py-1.5 px-2 text-right">{fmtRoas(totalIfTarget)} <span className="text-green text-[11px]">{pts(totalIfTarget, a.total.roas)}</span></td>
                 <td className="py-1.5 px-2 text-right">{fmtRoas(typeIfPaused)} <span className="text-text-soft text-[11px]">{pts(typeIfPaused, t.roas)}</span></td>
                 <td className="py-1.5 px-2 text-right">{fmtRoas(totalIfPaused)} <span className="text-text-soft text-[11px]">{pts(totalIfPaused, a.total.roas)}</span></td>
               </tr>
@@ -190,9 +190,9 @@ export function PathTab({ a }: { a: RoasAnalysis }) {
 
 // ── Alertas ──
 const LEVEL = {
-  critical: { cls: 'bg-red-DEFAULT/10 border-red-DEFAULT/30', text: 'text-red-DEFAULT', badge: 'CRÍTICO' },
-  warning:  { cls: 'bg-amber-DEFAULT/10 border-amber-DEFAULT/30', text: 'text-amber-DEFAULT', badge: 'AVISO' },
-  info:     { cls: 'bg-cyan-DEFAULT/10 border-cyan-DEFAULT/30', text: 'text-cyan-DEFAULT', badge: 'INFO' },
+  critical: { cls: 'bg-red/10 border-red/30', text: 'text-red', badge: 'CRÍTICO' },
+  warning:  { cls: 'bg-amber/10 border-amber/30', text: 'text-amber', badge: 'AVISO' },
+  info:     { cls: 'bg-cyan/10 border-cyan/30', text: 'text-cyan', badge: 'INFO' },
 }
 
 export function AlertsTab({ alerts }: { alerts: RoasAlert[] }) {

@@ -104,14 +104,14 @@ export default function GuideDrawer({ state, onChange, onClose }: {
       {/* Asa para cambiar el ancho */}
       <div onMouseDown={e => { e.preventDefault(); setDragging(true) }} onDoubleClick={() => setWidth(clampWidth(DEFAULT_WIDTH))}
         title="Arrastra para cambiar el ancho (doble clic: ancho normal)" data-testid="guide-resize"
-        className={`absolute -left-1 top-0 z-10 h-full w-2 cursor-col-resize ${dragging ? 'bg-cyan-DEFAULT/40' : 'hover:bg-cyan-DEFAULT/20'}`} />
+        className={`absolute -left-1 top-0 z-10 h-full w-2 cursor-col-resize ${dragging ? 'bg-cyan/40' : 'hover:bg-cyan/20'}`} />
 
       <div className="flex items-center gap-1 border-b border-bg-border px-3 py-2">
         {state.history.length > 0 && (
           <button onClick={back} className={iconButton} title="Atrás" aria-label="Atrás">‹</button>
         )}
         <div className="min-w-0 flex-1 px-1">
-          <p className="num text-[10px] font-bold uppercase tracking-widest text-cyan-DEFAULT">Guía · {groupOf(guide)}</p>
+          <p className="num text-[10px] font-bold uppercase tracking-widest text-cyan">Guía · {groupOf(guide)}</p>
           {siblings.length > 1 ? (
             <select value={guide.id} onChange={e => go({ id: e.target.value })} aria-label="Elegir guía"
               className="mt-0.5 w-full truncate rounded border border-bg-line bg-bg-card px-2 py-1 text-sm font-semibold text-text-primary">

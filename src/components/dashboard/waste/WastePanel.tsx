@@ -19,8 +19,8 @@ const TERM_STATUS: Record<string, string> = {
 }
 const statusLabel = (kind: WasteKind, s: string | null) => (s ? (kind === 'term' ? TERM_STATUS : KW_STATUS)[s] ?? s : '—')
 const statusClass = (s: string | null) =>
-  s === 'ENABLED' ? 'text-green-DEFAULT' : s === 'EXCLUDED' ? 'text-cyan-DEFAULT' : s === 'REMOVED' ? 'text-red-DEFAULT'
-    : s === 'ADDED' || s === 'ADDED_EXCLUDED' ? 'text-text-primary' : 'text-amber-DEFAULT'
+  s === 'ENABLED' ? 'text-green' : s === 'EXCLUDED' ? 'text-cyan' : s === 'REMOVED' ? 'text-red'
+    : s === 'ADDED' || s === 'ADDED_EXCLUDED' ? 'text-text-primary' : 'text-amber'
 
 // ── Exportación (CSV para Excel en español y TXT) ──
 function downloadFile(filename: string, content: string, mime: string) {
@@ -114,7 +114,7 @@ export function WastePanel({ waste, t, metric, currency, accountName, periodEnd 
       <Card title={`${isTerm ? 'Términos de búsqueda' : 'Palabras clave'} (${t.rows.length}${t.rows.length !== t.all.length ? ` de ${t.all.length}` : ''})`} right={flagged.length > 0 && isTerm ? (
         <button onClick={() => {
           navigator.clipboard.writeText(flagged.map(r => `[${r.text}]`).join('\n')).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
-        }} className="num text-[12px] px-3 py-2 rounded-md border border-cyan-DEFAULT/40 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10">
+        }} className="num text-[12px] px-3 py-2 rounded-md border border-cyan/40 text-cyan hover:bg-cyan/10">
           {copied ? '✓ Copiadas' : `Copiar ${flagged.length} negativas [exacta]`}
         </button>
       ) : undefined}>
@@ -142,7 +142,7 @@ export function WastePanel({ waste, t, metric, currency, accountName, periodEnd 
                   if (fmt === 'csv') downloadFile(name, toCsv(t.sort.sorted, t.kind, metric, currency), 'text/csv')
                   else downloadFile(name, toTxt(t.sort.sorted), 'text/plain')
                 }}
-                className="num text-[12px] font-bold px-3 py-2 rounded-md border border-cyan-DEFAULT/40 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10 disabled:opacity-40 uppercase">
+                className="num text-[12px] font-bold px-3 py-2 rounded-md border border-cyan/40 text-cyan hover:bg-cyan/10 disabled:opacity-40 uppercase">
                 ⬇ {fmt}
               </button>
             ))}

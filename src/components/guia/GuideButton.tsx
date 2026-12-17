@@ -10,8 +10,8 @@ export function GuideButton({ className = '' }: { className?: string }) {
       title={drawerOpen ? 'Cerrar la guía (Esc)' : 'Ver la guía de esta sección'}
       className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[12px] font-bold transition-colors ${
         drawerOpen
-          ? 'border-cyan-DEFAULT bg-cyan-DEFAULT/25 text-cyan-DEFAULT'
-          : 'border-cyan-DEFAULT/50 bg-cyan-DEFAULT/10 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/20'
+          ? 'border-cyan bg-cyan/25 text-cyan'
+          : 'border-cyan/50 bg-cyan/10 text-cyan hover:bg-cyan/20'
       } ${className}`}>
       ?
     </button>

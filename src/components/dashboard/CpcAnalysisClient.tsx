@@ -43,9 +43,9 @@ function usageLevel(pct: number | null): 'alert' | 'warning' | 'ok' | 'none' {
 function StatusBadge({ level }: { level: 'alert' | 'warning' | 'ok' | 'none' }) {
   if (level === 'none') return null
   const s = {
-    alert:   'bg-red-DEFAULT/10 text-red-DEFAULT border-red-DEFAULT/30 pulse-alert',
-    warning: 'bg-amber-DEFAULT/10 text-amber-DEFAULT border-amber-DEFAULT/30',
-    ok:      'bg-green-DEFAULT/10 text-green-DEFAULT border-green-DEFAULT/30',
+    alert:   'bg-red/10 text-red border-red/30 pulse-alert',
+    warning: 'bg-amber/10 text-amber border-amber/30',
+    ok:      'bg-green/10 text-green border-green/30',
   }[level]
   const t = { alert: 'ALERT', warning: 'WARN', ok: 'OK' }[level]
   return <span className={`num text-[9px] px-2 py-0.5 rounded-sm border tracking-widest shrink-0 ${s}`}>{t}</span>
@@ -190,7 +190,7 @@ export function CpcAnalysisClient({ user }: Props) {
             </div>
             <div className="flex items-center gap-3">
               {alerts > 0 && (
-                <span className="num text-[10px] bg-red-dim text-red-DEFAULT border border-red-DEFAULT/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
+                <span className="num text-[10px] bg-red-dim text-red border border-red/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
                   {alerts} AL TECHO
                 </span>
               )}
@@ -205,7 +205,7 @@ export function CpcAnalysisClient({ user }: Props) {
           <div className="flex gap-1 border-b border-bg-border overflow-x-auto mb-6">
             {TABS.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan-DEFAULT text-cyan-DEFAULT font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
+                className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan text-cyan font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
                 {t.label}
               </button>
             ))}
@@ -219,7 +219,7 @@ export function CpcAnalysisClient({ user }: Props) {
 
           {tab === 'techo' && <>
           {error && (
-            <div className="mb-5 bg-red-dim border border-red-DEFAULT/30 rounded px-4 py-3 text-sm text-red-DEFAULT">
+            <div className="mb-5 bg-red-dim border border-red/30 rounded px-4 py-3 text-sm text-red">
               <span className="font-medium num tracking-wider">ERROR: </span>{error}
             </div>
           )}
@@ -240,28 +240,28 @@ export function CpcAnalysisClient({ user }: Props) {
                 )) : (<>
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">CPC Medio Ponderado</p>
-                    <p className="num text-2xl font-bold text-cyan-DEFAULT mb-1">
+                    <p className="num text-2xl font-bold text-cyan mb-1">
                       {weightedCpc !== null ? `${weightedCpc.toFixed(2)} €` : '—'}
                     </p>
                     <p className="num text-[10px] text-text-tertiary">ponderado por clics</p>
                   </div>
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">Al Techo (&gt;90%)</p>
-                    <p className={`num text-2xl font-bold mb-1 ${alerts > 0 ? 'text-red-DEFAULT' : 'text-green-DEFAULT'}`}>
+                    <p className={`num text-2xl font-bold mb-1 ${alerts > 0 ? 'text-red' : 'text-green'}`}>
                       {alerts}
                     </p>
                     <p className="num text-[10px] text-text-tertiary">{warnings} en zona de aviso</p>
                   </div>
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">Coste Total</p>
-                    <p className="num text-2xl font-bold text-cyan-DEFAULT mb-1">
+                    <p className="num text-2xl font-bold text-cyan mb-1">
                       {totalCost.toLocaleString('es-ES', { maximumFractionDigits: 0 })} €
                     </p>
                     <p className="num text-[10px] text-text-tertiary">últimos 30 días</p>
                   </div>
                   <div className="bg-bg-card border border-bg-border rounded-md px-4 pt-4 pb-3">
                     <p className="num text-[9px] text-text-tertiary uppercase tracking-[0.2em] mb-2">Total Clics</p>
-                    <p className="num text-2xl font-bold text-cyan-DEFAULT mb-1">
+                    <p className="num text-2xl font-bold text-cyan mb-1">
                       {totalClicks.toLocaleString('es-ES')}
                     </p>
                     <p className="num text-[10px] text-text-tertiary">{metrics.length} campañas</p>
@@ -320,7 +320,7 @@ export function CpcAnalysisClient({ user }: Props) {
                             onClick={() => setSortBy(s)}
                             className={`num text-[9px] px-2 py-0.5 rounded border transition-colors tracking-wider ${
                               sortBy === s
-                                ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT border-cyan-DEFAULT/30'
+                                ? 'bg-cyan/10 text-cyan border-cyan/30'
                                 : 'text-text-tertiary border-bg-border hover:text-text-secondary'
                             }`}
                           >
@@ -350,7 +350,7 @@ export function CpcAnalysisClient({ user }: Props) {
                             <div
                               onClick={() => setSelectedId(isOpen ? null : m.campaignId)}
                               className={`grid grid-cols-12 gap-2 items-center px-5 py-3 cursor-pointer transition-colors ${
-                                isOpen ? 'bg-cyan-DEFAULT/5' : 'hover:bg-bg-hover'
+                                isOpen ? 'bg-cyan/5' : 'hover:bg-bg-hover'
                               }`}
                             >
                               {/* Campaña */}
@@ -395,7 +395,7 @@ export function CpcAnalysisClient({ user }: Props) {
 
                             {/* Panel expandido: histórico CPC */}
                             {isOpen && (
-                              <div className="px-5 pb-4 bg-cyan-DEFAULT/5 border-t border-bg-border">
+                              <div className="px-5 pb-4 bg-cyan/5 border-t border-bg-border">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 mb-3">
                                   <div className="bg-bg-base border border-bg-border rounded p-3">
                                     <p className="num text-[9px] text-text-tertiary tracking-widest uppercase mb-1">CPC Actual</p>
@@ -413,8 +413,8 @@ export function CpcAnalysisClient({ user }: Props) {
                                     <p className="num text-[9px] text-text-tertiary tracking-widest uppercase mb-1">Margen</p>
                                     <p className={`num text-xl font-bold ${
                                       m.cpcCeiling !== null && m.cpcCeiling - m.avgCpc < 0.05
-                                        ? 'text-red-DEFAULT'
-                                        : 'text-green-DEFAULT'
+                                        ? 'text-red'
+                                        : 'text-green'
                                     }`}>
                                       {m.cpcCeiling !== null
                                         ? `${(m.cpcCeiling - m.avgCpc).toFixed(2)} €`

@@ -36,10 +36,10 @@ function SummaryCard({
   barPct?: number; highlight?: 'cyan' | 'green' | 'red' | 'amber'
 }) {
   const accentColor = {
-    cyan:  'text-cyan-DEFAULT',
-    green: 'text-green-DEFAULT',
-    red:   'text-red-DEFAULT',
-    amber: 'text-amber-DEFAULT',
+    cyan:  'text-cyan',
+    green: 'text-green',
+    red:   'text-red',
+    amber: 'text-amber',
   }[highlight ?? 'cyan']
 
   return (
@@ -190,12 +190,12 @@ export function DashboardClient({ user }: Props) {
                 </div>
                 <div className="flex items-center gap-3">
                   {alertCount > 0 && (
-                    <span className="num text-[10px] bg-red-dim text-red-DEFAULT border border-red-DEFAULT/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
+                    <span className="num text-[10px] bg-red-dim text-red border border-red/30 px-2 py-0.5 rounded-sm tracking-wider pulse-alert">
                       {alertCount} ALERT{alertCount > 1 ? 'S' : ''}
                     </span>
                   )}
                   <span className="num text-[10px] px-2 py-0.5 rounded-sm border border-bg-border text-text-tertiary tracking-wider hidden sm:flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-DEFAULT pulse-cyan inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-green pulse-cyan inline-block" />
                     SYSTEM_STABLE
                   </span>
                   {lastUpdate && (
@@ -207,13 +207,13 @@ export function DashboardClient({ user }: Props) {
                   <div className="flex border border-bg-border rounded overflow-hidden">
                     <button
                       onClick={() => setView('table')}
-                      className={`num text-[10px] px-3 py-1.5 transition-colors tracking-widest ${view === 'table' ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT' : 'text-text-tertiary hover:text-text-secondary'}`}
+                      className={`num text-[10px] px-3 py-1.5 transition-colors tracking-widest ${view === 'table' ? 'bg-cyan/10 text-cyan' : 'text-text-tertiary hover:text-text-secondary'}`}
                     >
                       ☰ LIST
                     </button>
                     <button
                       onClick={() => setView('cards')}
-                      className={`num text-[10px] px-3 py-1.5 border-l border-bg-border transition-colors tracking-widest ${view === 'cards' ? 'bg-cyan-DEFAULT/10 text-cyan-DEFAULT' : 'text-text-tertiary hover:text-text-secondary'}`}
+                      className={`num text-[10px] px-3 py-1.5 border-l border-bg-border transition-colors tracking-widest ${view === 'cards' ? 'bg-cyan/10 text-cyan' : 'text-text-tertiary hover:text-text-secondary'}`}
                     >
                       ⊞ GRID
                     </button>
@@ -225,12 +225,12 @@ export function DashboardClient({ user }: Props) {
             <main className="px-6 py-6 flex-1">
 
               {error && (
-                <div className="mb-5 bg-red-dim border border-red-DEFAULT/30 rounded px-4 py-3 text-sm text-red-DEFAULT flex items-center justify-between gap-4">
+                <div className="mb-5 bg-red-dim border border-red/30 rounded px-4 py-3 text-sm text-red flex items-center justify-between gap-4">
                   <span><span className="font-medium num tracking-wider">ERROR: </span>{error}</span>
                   {needsReauth && (
                     <a
                       href="/api/auth/google-ads"
-                      className="num text-[10px] shrink-0 px-3 py-1.5 rounded border border-red-DEFAULT/50 text-red-DEFAULT hover:bg-red-DEFAULT/10 transition-colors tracking-widest uppercase whitespace-nowrap"
+                      className="num text-[10px] shrink-0 px-3 py-1.5 rounded border border-red/50 text-red hover:bg-red/10 transition-colors tracking-widest uppercase whitespace-nowrap"
                     >
                       Reconectar cuenta
                     </a>
@@ -299,7 +299,7 @@ export function DashboardClient({ user }: Props) {
                         className={clsx(
                           'num text-xs px-3 py-1.5 rounded transition-colors',
                           datePreset === p
-                            ? 'bg-cyan-DEFAULT/15 border border-cyan-DEFAULT/40 text-cyan-DEFAULT'
+                            ? 'bg-cyan/15 border border-cyan/40 text-cyan'
                             : 'bg-bg-card border border-bg-border text-text-tertiary hover:text-text-secondary'
                         )}
                       >
@@ -311,7 +311,7 @@ export function DashboardClient({ user }: Props) {
                       className={clsx(
                         'num text-xs px-3 py-1.5 rounded transition-colors',
                         datePreset === 'custom'
-                          ? 'bg-cyan-DEFAULT/15 border border-cyan-DEFAULT/40 text-cyan-DEFAULT'
+                          ? 'bg-cyan/15 border border-cyan/40 text-cyan'
                           : 'bg-bg-card border border-bg-border text-text-tertiary hover:text-text-secondary'
                       )}
                     >
@@ -323,14 +323,14 @@ export function DashboardClient({ user }: Props) {
                           type="date"
                           value={customStart}
                           onChange={e => setCustomStart(e.target.value)}
-                          className="num text-xs bg-bg-card border border-bg-border rounded px-2 py-1.5 text-text-primary outline-none focus:border-cyan-DEFAULT/40"
+                          className="num text-xs bg-bg-card border border-bg-border rounded px-2 py-1.5 text-text-primary outline-none focus:border-cyan/40"
                         />
                         <span className="text-text-tertiary text-xs">→</span>
                         <input
                           type="date"
                           value={customEnd}
                           onChange={e => setCustomEnd(e.target.value)}
-                          className="num text-xs bg-bg-card border border-bg-border rounded px-2 py-1.5 text-text-primary outline-none focus:border-cyan-DEFAULT/40"
+                          className="num text-xs bg-bg-card border border-bg-border rounded px-2 py-1.5 text-text-primary outline-none focus:border-cyan/40"
                         />
                       </div>
                     )}
