@@ -72,15 +72,6 @@ export async function POST(request: Request) {
   }
 
   // ── Producción: actualizar vía Google Ads API ────────────────
-  const account = await prisma.account.findFirst({
-    where: { userId, provider: 'google' },
-    orderBy: { expires_at: 'desc' },
-  })
-
-  if (!account?.access_token) {
-    return NextResponse.json({ error: 'Token de Google no encontrado' }, { status: 401 })
-  }
-
   // TODO: llamar a mutate en Google Ads para actualizar cpc_bid_ceiling_micros
   // Por ahora guarda en BD como fallback
   await prisma.$transaction(

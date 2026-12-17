@@ -58,7 +58,35 @@ async function refreshAccount(account: { id: string; access_token: string | null
   return tokens.access_token
 }
 
+// ── Acceso compartido a Google Ads ───────────────────────────
+// Los correos de SHARED_ADS_USERS (separados por comas) usan el permiso de Google Ads
+// de SHARED_ADS_OWNER en lugar del suyo. Devuelve el id del propietario, o null si no aplica.
+async function sharedAdsOwnerId(userId: string): Promise<string | null> {
+  const owner = process.env.SHARED_ADS_OWNER?.trim().toLowerCase()
+  const allowed = (process.env.SHARED_ADS_USERS ?? '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+  if (!owner || allowed.length === 0) return null
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } })
+  if (!user || !allowed.includes(user.email.toLowerCase())) return null
+
+  const ownerUser = await prisma.user.findUnique({ where: { email: owner }, select: { id: true } })
+  if (!ownerUser) throw new Error('El acceso compartido a Google Ads no está bien configurado. Avisa al administrador de la app.')
+  return ownerUser.id
+}
+
 export async function getValidAccessToken(userId: string): Promise<string> {
+  const ownerId = await sharedAdsOwnerId(userId)
+  if (!ownerId) return getOwnAccessToken(userId)
+  try {
+    return await getOwnAccessToken(ownerId)
+  } catch (e: any) {
+    // Volver a entrar no le serviría a este usuario: quien debe hacerlo es el propietario
+    console.error('[refresh-token] acceso compartido', e?.message)
+    throw new Error('El acceso compartido a Google Ads ha caducado. Avisa al administrador de la app para que vuelva a entrar.')
+  }
+}
+
+async function getOwnAccessToken(userId: string): Promise<string> {
   // Intentar primero con el token específico de Google Ads
   const adsAccount = await prisma.account.findFirst({ where: { userId, provider: 'google-ads' } })
   if (adsAccount) {

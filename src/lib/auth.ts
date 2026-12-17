@@ -29,7 +29,9 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account }) {
       // Persistir/actualizar tokens en BD — el PrismaAdapter no los refresca en logins sucesivos
-      if (account && user?.id && account.access_token) {
+      // Un login sin el permiso de Google Ads no debe pisar un permiso ya guardado
+      const hasAds = account?.scope?.includes('auth/adwords')
+      if (account && user?.id && account.access_token && hasAds) {
         try {
           await prisma.account.upsert({
             where: {
