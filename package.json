@@ -11,7 +11,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
-    "test": "node --import tsx --test src/lib/guia/guide.test.ts",
+    "test": "node --import tsx --test src/lib/guia/guide.test.ts src/lib/allowed-email.test.ts",
     "guia": "node --import tsx scripts/guia/record.mjs"
   },
   "dependencies": {

@@ -8,6 +8,13 @@ export default function LoginPage() {
   const { data: session, status } = useSession()
   const router  = useRouter()
   const [loading, setLoading] = useState(false)
+  const [error, setError]     = useState<string | null>(null)
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('error')
+    if (code === 'AccessDenied') setError('Esta cuenta no tiene acceso a CPC Monitor. Entra con tu correo de empresa.')
+    else if (code) setError('No se ha podido iniciar sesión. Inténtalo de nuevo.')
+  }, [])
 
   useEffect(() => {
     if (status === 'authenticated') router.push('/dashboard')
@@ -87,6 +94,12 @@ export default function LoginPage() {
 
           {/* Divider */}
           <div className="border-t border-bg-border mb-5" />
+
+          {error && (
+            <p role="alert" className="mb-4 rounded border border-red/40 bg-red/10 px-3 py-2 text-xs leading-relaxed text-red-bright">
+              {error}
+            </p>
+          )}
 
           {/* CTA button */}
           <button
