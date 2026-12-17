@@ -1,7 +1,7 @@
 // ── Tipos de CPA Analysis ─────────────────────────────────────
 // Compartidos por servidor (recogida, IA) y cliente (gráficas, reglas, informe).
 
-export type CpaPeriod = 7 | 14 | 30 | 90 | 180 | 365
+export type CpaPeriod = 7 | 14 | 30 | 60 | 90 | 180 | 365
 
 export interface DateRange { start: string; end: string }
 
@@ -93,6 +93,7 @@ export interface WasteRow {
   clicks:      number
   impressions: number
   conversions: number
+  value:       number            // valor de conversión, en la moneda de la cuenta
 }
 
 export interface CpaWaste {

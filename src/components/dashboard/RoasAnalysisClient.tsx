@@ -17,17 +17,19 @@ import { HistoryTab } from './roas/HistoryTab'
 import { useModelChoice } from './ModelPicker'
 import { Card, Empty, Seg, api } from './roas/ui'
 import { GuideButton } from '@/components/guia/GuideButton'
+import { WasteSection } from './waste/WasteSection'
 
-type Tab = 'resumen' | 'tipos' | 'campanas' | 'camino' | 'alertas' | 'ia' | 'historial' | 'objetivos' | 'config'
+type Tab = 'resumen' | 'tipos' | 'campanas' | 'desperdicio' | 'camino' | 'alertas' | 'ia' | 'historial' | 'objetivos' | 'config'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'resumen', label: 'Resumen' }, { id: 'tipos', label: 'Tipos y mercados' }, { id: 'campanas', label: 'Campañas' },
+  { id: 'desperdicio', label: 'Desperdicio' },
   { id: 'camino', label: 'Camino al objetivo' }, { id: 'alertas', label: 'Alertas' },
   { id: 'ia', label: 'Análisis IA' }, { id: 'historial', label: 'Historial' },
   { id: 'objetivos', label: 'Objetivos' }, { id: 'config', label: 'Configuración' },
 ]
-const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'camino', 'alertas', 'ia']
+const ANALYSIS_TABS: Tab[] = ['resumen', 'tipos', 'campanas', 'desperdicio', 'camino', 'alertas', 'ia']
 // Pestañas que de momento solo funcionan con Google Ads (Bing no tiene objetivos por tipo ni mercado)
-const GOOGLE_ONLY_TABS: Tab[] = ['camino', 'alertas', 'ia']
+const GOOGLE_ONLY_TABS: Tab[] = ['desperdicio', 'camino', 'alertas', 'ia']
 type Channel = 'google' | 'bing' | 'meta'
 const CHANNEL_LABEL: Record<Channel, string> = { google: 'Google Ads', bing: 'Bing', meta: 'Meta' }
 const PERIODS = [7, 14, 30, 60] as const
@@ -54,6 +56,7 @@ export function RoasAnalysisClient() {
   const [anLoading, setAnLoading] = useState(false)
   // El error se guarda con la clave (canal, periodo, cuentas) que lo produjo: al cambiar a otra vista no se arrastra
   const [anErr, setAnErr] = useState<{ key: string; msg: string } | null>(null)
+  const [wasteRefresh, setWasteRefresh] = useState(0)
   const reqSeq = useRef(0)
   const clientSeq = useRef(0)
   const aiModel = useModelChoice()
@@ -152,9 +155,12 @@ export function RoasAnalysisClient() {
   const refresh = () => {
     loadClients(); loadClient(clientId)
     if (ANALYSIS_TABS.includes(tab)) loadAnalysis(true)
+    if (tab === 'desperdicio') setWasteRefresh(n => n + 1)
   }
 
   const isAnalysisTab = ANALYSIS_TABS.includes(tab)
+  // Solo las campañas del análisis (sin las excluidas por las reglas), de más a menos inversión
+  const wasteCampaigns = useMemo(() => (current && channel === 'google' ? [...current.campaigns].sort((a, b) => b.costEur - a.costEur) : []), [current, channel])
 
   return (
     <div className="flex h-screen bg-bg-base overflow-hidden">
@@ -228,6 +234,10 @@ export function RoasAnalysisClient() {
               {tab === 'resumen' && <SummaryTab a={current} />}
               {tab === 'tipos' && <TypesMarketsTab a={current} />}
               {tab === 'campanas' && <CampaignsTab a={current} />}
+              {tab === 'desperdicio' && (
+                <WasteSection key={clientId} metric="roas" days={days} refreshKey={wasteRefresh} campaigns={wasteCampaigns}
+                  accounts={current.accounts.map(a => ({ id: a.customerId, name: a.name }))} />
+              )}
               {tab === 'camino' && <PathTab a={current} />}
               {tab === 'alertas' && <AlertsTab alerts={alerts} />}
               {tab === 'ia' && client && (

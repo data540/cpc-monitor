@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAccountContext } from '@/contexts/AccountContext'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import type {
-  CampaignView, CpaAiAnalysis, CpaAlert, CpaOverview, CpaPeriod, CpaReport, CpaSegments, CpaSimulations, CpaWaste, WasteRow,
+  CampaignView, CpaAiAnalysis, CpaAlert, CpaOverview, CpaPeriod, CpaReport, CpaSegments, CpaSimulations, CpaWaste,
 } from '@/lib/cpa/types'
 import {
   type ConvMode, buildCampaignViews, computeKpis, dailySeries, fmtDelta, fmtMoney, fmtNum, fmtPct,
@@ -18,8 +18,10 @@ import { SortTh, useSort } from './cpa/useSort'
 import { MultiSelect } from './cpa/MultiSelect'
 import { type AiUsage, formatUsage } from '@/lib/ai/usage'
 import {
-  type HeatMetric, Empty, Heatmap, ParetoChart, QuadrantChart, SegmentChart, SimulationChart, TrendChart,
+  type HeatMetric, Empty, Heatmap, QuadrantChart, SegmentChart, SimulationChart, TrendChart,
 } from './cpa/CpaCharts'
+import { WasteKindSeg, WastePanel } from './waste/WastePanel'
+import { useWasteTable } from './waste/useWasteTable'
 
 type Tab = 'resumen' | 'campanas' | 'segmentos' | 'desperdicio' | 'simulador' | 'alertas' | 'ia'
 type StrategyFilter = 'cpa' | 'all'
@@ -53,50 +55,6 @@ function matchCampStatus(v: CampaignView, f: CampStatusFilter): boolean {
     default: return true
   }
 }
-
-const KW_STATUS: Record<string, string> = {
-  ENABLED: 'Activa', PAUSED: 'Pausada', AD_GROUP_PAUSED: 'Grupo pausado', CAMPAIGN_PAUSED: 'Campaña pausada', REMOVED: 'Eliminada',
-}
-const TERM_STATUS: Record<string, string> = {
-  ADDED: 'Añadido como palabra clave', EXCLUDED: 'Excluido (negativa)', ADDED_EXCLUDED: 'Añadido y excluido', NONE: 'Sin añadir',
-}
-const statusLabel = (kind: 'term' | 'keyword', s: string | null) => (s ? (kind === 'term' ? TERM_STATUS : KW_STATUS)[s] ?? s : '—')
-const statusClass = (s: string | null) =>
-  s === 'ENABLED' ? 'text-green-DEFAULT' : s === 'EXCLUDED' ? 'text-cyan-DEFAULT' : s === 'REMOVED' ? 'text-red-DEFAULT'
-    : s === 'ADDED' || s === 'ADDED_EXCLUDED' ? 'text-text-primary' : 'text-amber-DEFAULT'
-
-// ── Exportación de Desperdicio (CSV para Excel en español y TXT) ──
-type ExportRow = WasteRow & { cpc: number | null; cpa: number | null; flagged: boolean }
-
-function downloadFile(filename: string, content: string, mime: string) {
-  // BOM para que Excel abra bien los acentos
-  const blob = new Blob(['﻿' + content], { type: `${mime};charset=utf-8` })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = filename
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-}
-
-const csvCell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v)
-  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
-// Números con coma decimal y sin separador de miles (formato que Excel en español interpreta)
-const csvNum = (n: number | null, digits = 2) => (n === null || !isFinite(n) ? '' : n.toFixed(digits).replace('.', ','))
-
-function wasteToCsv(rows: ExportRow[], kind: 'term' | 'keyword', currency: string): string {
-  const header = [kind === 'term' ? 'Término de búsqueda' : 'Palabra clave', 'Concordancia', 'Estado', 'Campaña', 'Grupo de anuncios',
-    `Coste (${currency})`, 'Clics', `CPC medio (${currency})`, 'Impresiones', 'Conversiones', `CPA (${currency})`, 'Gasto ≥ 2× ref. sin conversiones']
-  const lines = rows.map(r => [
-    r.text, r.matchType ?? '', statusLabel(kind, r.status), r.campaign, r.adGroup ?? '',
-    csvNum(r.cost), String(r.clicks), csvNum(r.cpc), String(r.impressions), csvNum(r.conversions), csvNum(r.cpa), r.flagged ? 'Sí' : 'No',
-  ].map(csvCell).join(';'))
-  return [header.map(csvCell).join(';'), ...lines].join('\r\n')
-}
-
-// TXT: un término por línea (sin duplicados), listo para pegar como negativas o palabras clave
-const wasteToTxt = (rows: ExportRow[]) => [...new Set(rows.map(r => r.text))].join('\r\n')
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url)
@@ -215,18 +173,13 @@ export function CpaAnalysisClient() {
 
   const [heatMetric, setHeatMetric] = useState<HeatMetric>('cpa')
   const [simId, setSimId] = useState('')
-  const [wasteKind, setWasteKind] = useState<'term' | 'keyword'>('term')
   const [campStatus, setCampStatus] = useState<CampStatusFilter[]>([])
-  const [wasteQuery, setWasteQuery] = useState('')
-  const [wasteStatus, setWasteStatus] = useState<string[]>([])
   const [actionQuery, setActionQuery] = useState('')
-  const [wasteOnlyNoConv, setWasteOnlyNoConv] = useState(false)
   const [alertFilter, setAlertFilter] = useState<'all' | CpaAlert['level']>('all')
 
   const [ai, setAi] = useState<Record<string, { analysis: CpaAiAnalysis; model: string; usage?: AiUsage | null; alerts: CpaAlert[] }>>({})
   const [aiBusy, setAiBusy] = useState(false)
   const [aiError, setAiError] = useState('')
-  const [copied, setCopied] = useState(false)
 
   // ── Carga del resumen de todas las cuentas seleccionadas ──
   const loadSeq = useRef(0)
@@ -351,19 +304,7 @@ export function CpaAnalysisClient() {
   const aiResult = ai[aiKey]
 
   // ── Desperdicio: filtros y ordenación ──
-  const wasteRef = focusCampaignRef ?? 0
-  const wasteAll = useMemo(() => (waste ? (wasteKind === 'term' ? waste.terms : waste.keywords) : []), [waste, wasteKind])
-  const wasteRows = useMemo(() => {
-    const q = wasteQuery.trim().toLowerCase()
-    return wasteAll
-      .map(r => ({ ...r, cpc: r.clicks > 0 ? r.cost / r.clicks : null, cpa: r.conversions > 0 ? r.cost / r.conversions : null, flagged: r.conversions === 0 && wasteRef > 0 && r.cost >= 2 * wasteRef }))
-      .filter(r => (!q || r.text.toLowerCase().includes(q))
-        && (!wasteStatus.length || (r.status !== null && wasteStatus.includes(r.status)))
-        && (!wasteOnlyNoConv || r.conversions === 0))
-  }, [wasteAll, wasteQuery, wasteStatus, wasteOnlyNoConv, wasteRef])
-  const wasteStatuses = useMemo(() => [...new Set(wasteAll.map(r => r.status).filter((s): s is string => !!s))], [wasteAll])
-  const wasteSort = useSort(wasteRows, 'cost')
-  useEffect(() => { setWasteStatus([]) }, [wasteKind])
+  const wasteTable = useWasteTable(waste, focusCampaignRef ?? 0)
 
   // ── Segmentos, simulador e IA: tablas ordenables ──
   const convRows = useMemo(() => {
@@ -732,95 +673,11 @@ export function CpaAnalysisClient() {
           <>
             <div className="flex items-center justify-between gap-3 flex-wrap">
               {focusBar}
-              <Seg value={wasteKind} onChange={setWasteKind} options={[{ v: 'term', l: 'Términos de búsqueda' }, { v: 'keyword', l: 'Palabras clave' }]} />
+              <WasteKindSeg t={wasteTable} />
             </div>
-            {detailState('waste') ?? (waste && (() => {
-              const total = wasteKind === 'term' ? waste.totals.termCost : waste.totals.keywordCost
-              const noConv = wasteKind === 'term' ? waste.totals.termCostNoConv : waste.totals.keywordCostNoConv
-              const ref = wasteRef
-              const flagged = wasteRows.filter(r => r.flagged)
-              return (
-                <>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <Kpi label="Gasto analizado" value={fmtMoney(total, focus.currency, 0)} />
-                    <Kpi label="Gasto sin conversiones" value={fmtMoney(noConv, focus.currency, 0)} />
-                    <Kpi label="% sin conversiones" value={fmtPct(total ? noConv / total : null, 0)} />
-                    <Kpi label="Con gasto ≥ 2 × ref. sin conv." value={String(wasteAll.filter(r => r.conversions === 0 && ref > 0 && r.cost >= 2 * ref).length)} />
-                  </div>
-                  <Card title="Dónde se concentra el gasto sin conversiones">
-                    <ParetoChart rows={wasteAll} currency={focus.currency} />
-                  </Card>
-                  <Card title={`${wasteKind === 'term' ? 'Términos de búsqueda' : 'Palabras clave'} (${wasteRows.length}${wasteRows.length !== wasteAll.length ? ` de ${wasteAll.length}` : ''})`} right={flagged.length > 0 && wasteKind === 'term' ? (
-                    <button onClick={() => {
-                      navigator.clipboard.writeText(flagged.map(r => `[${r.text}]`).join('\n')).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
-                    }} className="num text-[12px] px-3 py-2 rounded-md border border-cyan-DEFAULT/40 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10">
-                      {copied ? '✓ Copiadas' : `Copiar ${flagged.length} negativas [exacta]`}
-                    </button>
-                  ) : undefined}>
-                    <div className="flex items-center gap-2 flex-wrap mb-3">
-                      <input value={wasteQuery} onChange={e => setWasteQuery(e.target.value)}
-                        placeholder={wasteKind === 'term' ? 'Filtrar términos por texto…' : 'Filtrar palabras clave por texto…'}
-                        className="num text-[12px] bg-bg-surface border border-bg-line rounded-md px-2.5 py-2 text-text-primary placeholder:text-text-soft w-64" />
-                      <MultiSelect value={wasteStatus} onChange={setWasteStatus} allLabel="Todos los estados" noun="estados" width="w-56"
-                        options={wasteStatuses.map(s => ({ v: s, l: statusLabel(wasteKind, s), count: wasteAll.filter(r => r.status === s).length }))} />
-                      <label className="num text-[12px] text-text-soft flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox" checked={wasteOnlyNoConv} onChange={e => setWasteOnlyNoConv(e.target.checked)} />
-                        Solo sin conversiones
-                      </label>
-                      {(wasteQuery || wasteStatus.length > 0 || wasteOnlyNoConv) && (
-                        <button onClick={() => { setWasteQuery(''); setWasteStatus([]); setWasteOnlyNoConv(false) }}
-                          className="num text-[12px] px-3 py-2 rounded-md border border-bg-line text-text-primary hover:bg-bg-hover">Limpiar filtros</button>
-                      )}
-                      <div className="flex items-center gap-2 ml-auto">
-                        <span className="num text-[11px] text-text-soft">Exportar {wasteRows.length} {wasteKind === 'term' ? 'términos' : 'palabras clave'}:</span>
-                        {(['csv', 'txt'] as const).map(fmt => (
-                          <button key={fmt} disabled={!wasteRows.length}
-                            title={fmt === 'csv' ? 'Todas las columnas, para Excel (separador ;)' : 'Un término por línea, sin duplicados'}
-                            onClick={() => {
-                              const name = `${wasteKind === 'term' ? 'terminos-busqueda' : 'palabras-clave'}-${focus.name.replace(/[^\w-]+/g, '_')}-${focus.period.end}.${fmt}`
-                              if (fmt === 'csv') downloadFile(name, wasteToCsv(wasteSort.sorted, wasteKind, focus.currency), 'text/csv')
-                              else downloadFile(name, wasteToTxt(wasteSort.sorted), 'text/plain')
-                            }}
-                            className="num text-[12px] font-bold px-3 py-2 rounded-md border border-cyan-DEFAULT/40 text-cyan-DEFAULT hover:bg-cyan-DEFAULT/10 disabled:opacity-40 uppercase">
-                            ⬇ {fmt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                      <table className="w-full num text-[12px]">
-                        <thead className="sticky top-0 bg-bg-card"><tr className="text-text-soft text-[10px] tracking-widest uppercase border-b border-bg-border">
-                          <SortTh s={wasteSort} k="text" label={wasteKind === 'term' ? 'Término' : 'Palabra clave'} align="left" />
-                          <SortTh s={wasteSort} k="status" label="Estado" align="left" />
-                          <SortTh s={wasteSort} k="campaign" label="Campaña / grupo" align="left" />
-                          <SortTh s={wasteSort} k="cost" label="Coste" />
-                          <SortTh s={wasteSort} k="clicks" label="Clics" />
-                          <SortTh s={wasteSort} k="cpc" label="CPC medio" />
-                          <SortTh s={wasteSort} k="conversions" label="Conv." />
-                          <SortTh s={wasteSort} k="cpa" label="CPA" />
-                        </tr></thead>
-                        <tbody>
-                          {wasteRows.length === 0 && <tr><td colSpan={8} className="py-6 text-center text-text-soft">Nada coincide con los filtros</td></tr>}
-                          {wasteSort.sorted.slice(0, 300).map((r, i) => (
-                            <tr key={i} className={`border-b border-bg-border/50 ${r.flagged ? 'bg-red-DEFAULT/5' : ''}`}>
-                              <td className="py-1.5 px-2 text-text-primary">{r.text}{r.matchType && <span className="text-[10px] text-text-soft ml-1">{r.matchType.toLowerCase()}</span>}</td>
-                              <td className={`py-1.5 px-2 whitespace-nowrap ${statusClass(r.status)}`}>{statusLabel(wasteKind, r.status)}</td>
-                              <td className="py-1.5 px-2 text-text-soft max-w-[240px] truncate" title={`${r.campaign} / ${r.adGroup ?? ''}`}>{r.campaign}{r.adGroup ? ` / ${r.adGroup}` : ''}</td>
-                              <td className={`py-1.5 px-2 text-right ${r.flagged ? 'text-red-DEFAULT font-bold' : ''}`}>{fmtMoney(r.cost, focus.currency)}</td>
-                              <td className="py-1.5 px-2 text-right">{fmtNum(r.clicks)}</td>
-                              <td className="py-1.5 px-2 text-right">{fmtMoney(r.cpc, focus.currency)}</td>
-                              <td className="py-1.5 px-2 text-right">{fmtNum(r.conversions, 1)}</td>
-                              <td className={`py-1.5 px-2 text-right ${r.cpa && ref && r.cpa > ref * 1.5 ? 'text-amber-DEFAULT' : ''}`}>{fmtMoney(r.cpa, focus.currency)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <p className="num text-[11px] text-text-soft mt-2">Se analizan los 500 elementos con más gasto del periodo (se muestran hasta 300 tras filtrar). En rojo: gasto de al menos 2 veces la referencia ({fmtMoney(ref || null, focus.currency)}) sin conversiones.</p>
-                  </Card>
-                </>
-              )
-            })())}
+            {detailState('waste') ?? (waste && (
+              <WastePanel waste={waste} t={wasteTable} metric="cpa" currency={focus.currency} accountName={focus.name} periodEnd={focus.period.end} />
+            ))}
           </>
         )}
 

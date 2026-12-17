@@ -9,6 +9,13 @@ import {
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { CampaignMetrics } from '@/types'
 import { GuideButton } from '@/components/guia/GuideButton'
+import type { CpaPeriod } from '@/lib/cpa/types'
+import { WasteSection } from './waste/WasteSection'
+import { Card, Empty, Seg } from './roas/ui'
+
+type Tab = 'techo' | 'desperdicio'
+const TABS: { id: Tab; label: string }[] = [{ id: 'techo', label: 'Techo de CPC' }, { id: 'desperdicio', label: 'Desperdicio' }]
+const WASTE_PERIODS: CpaPeriod[] = [7, 14, 30, 60, 90]
 
 interface Props {
   user: { id: string; name?: string; email?: string; image?: string }
@@ -103,7 +110,10 @@ function CpcHistoryMini({ campaignName, cpcCeiling }: { campaignName: string; cp
 // ── Componente principal ──────────────────────────────────────
 
 export function CpcAnalysisClient({ user }: Props) {
-  const { selectedIds } = useAccountContext()
+  const { selectedIds, getAccountName } = useAccountContext()
+  const [tab,        setTab]        = useState<Tab>('techo')
+  const [wasteDays,  setWasteDays]  = useState<CpaPeriod>(30)
+  const [wasteRefresh, setWasteRefresh] = useState(0)
   const [metrics,    setMetrics]    = useState<CampaignMetrics[]>([])
   const [loading,    setLoading]    = useState(false)
   const [error,      setError]      = useState<string | null>(null)
@@ -166,7 +176,7 @@ export function CpcAnalysisClient({ user }: Props) {
         activeSection="cpc-analysis"
         lastUpdate={lastUpdate}
         loading={loading}
-        onRefresh={() => fetchMetrics(selectedIds)}
+        onRefresh={() => { if (tab === 'desperdicio') setWasteRefresh(n => n + 1); else fetchMetrics(selectedIds) }}
       />
 
       <div className="ml-[240px] flex-1 flex flex-col min-h-screen">
@@ -192,6 +202,22 @@ export function CpcAnalysisClient({ user }: Props) {
         </header>
 
         <main className="px-6 py-6 flex-1">
+          <div className="flex gap-1 border-b border-bg-border overflow-x-auto mb-6">
+            {TABS.map(t => (
+              <button key={t.id} onClick={() => setTab(t.id)}
+                className={`num text-[13px] px-4 py-2.5 tracking-wide border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? 'border-cyan-DEFAULT text-cyan-DEFAULT font-bold' : 'border-transparent text-text-soft hover:text-text-primary'}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {tab === 'desperdicio' && (selectedIds.length === 0
+            ? <Card><Empty text="Selecciona una o varias cuentas en el panel izquierdo" /></Card>
+            : <WasteSection metric="cpc" days={wasteDays} refreshKey={wasteRefresh}
+                accounts={selectedIds.map(id => ({ id, name: getAccountName(id) }))}
+                controls={<Seg value={wasteDays} onChange={setWasteDays} options={WASTE_PERIODS.map(p => ({ v: p, l: `${p} d` }))} />} />)}
+
+          {tab === 'techo' && <>
           {error && (
             <div className="mb-5 bg-red-dim border border-red-DEFAULT/30 rounded px-4 py-3 text-sm text-red-DEFAULT">
               <span className="font-medium num tracking-wider">ERROR: </span>{error}
@@ -414,6 +440,7 @@ export function CpcAnalysisClient({ user }: Props) {
               )}
             </>
           )}
+          </>}
         </main>
       </div>
     </div>

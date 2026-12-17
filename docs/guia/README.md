@@ -12,7 +12,7 @@ Está escrita para el equipo de paid: da por sabido Google Ads y explica la herr
 | 0 | **Inicio** | Entrar, elegir cuentas y entender cómo funciona la app | [Primeros pasos](00-inicio/primeros-pasos.md) · [Conceptos clave](00-inicio/conceptos-clave.md) | Sí (primeros pasos) |
 | 1 | **Overview** | Ver todas las campañas con su CPC frente al techo y cambiar techos | [Overview](01-overview/overview.md) | Sí |
 | 2 | **IS Monitor** | Ver la cuota de impresiones y por qué se pierde | [IS Monitor](02-is-monitor/is-monitor.md) | — |
-| 3 | **CPC Analysis** | Ver qué campañas están pegadas al techo de CPC | [CPC Analysis](03-cpc-analysis/cpc-analysis.md) | — |
+| 3 | **CPC Analysis** | Ver qué campañas están pegadas al techo de CPC y qué términos salen caros | [CPC Analysis](03-cpc-analysis/cpc-analysis.md) · [Desperdicio](03-cpc-analysis/desperdicio.md) | Sí (Desperdicio) |
 | 4 | **CPA Analysis** | Analizar campañas que pujan por CPA: desviación, segmentos, desperdicio, simulaciones e IA | [CPA Analysis](04-cpa-analysis/cpa-analysis.md) | Sí |
 | 5 | **ROAS Analysis** | Medir el ROAS de un cliente frente a sus objetivos en Google Ads, Bing y Meta | [Índice de la sección](05-roas-analysis/README.md) | Sí (2) |
 | 6 | **ROAS Tracker** | Vista rápida del ROAS real frente al tROAS de cada campaña | [ROAS Tracker](06-roas-tracker/roas-tracker.md) | — |
@@ -32,6 +32,7 @@ Está escrita para el equipo de paid: da por sabido Google Ads y explica la herr
 | Saber si pierdo impresiones por presupuesto o por ranking | [IS Monitor](02-is-monitor/is-monitor.md) |
 | Revisar las campañas de CPA objetivo de una cuenta | [CPA Analysis](04-cpa-analysis/cpa-analysis.md#tarea-revisar-las-campañas-que-pujan-por-cpa) |
 | Sacar términos de búsqueda sin conversiones para negativizarlos | [CPA Analysis · Desperdicio](04-cpa-analysis/cpa-analysis.md#tarea-encontrar-gasto-sin-conversiones-y-exportarlo) |
+| Encontrar palabras clave con CPC alto o ROAS bajo | [Desperdicio](03-cpc-analysis/desperdicio.md) |
 | Saber qué pasaría si subo el CPA objetivo o el presupuesto | [CPA Analysis · Simulador](04-cpa-analysis/cpa-analysis.md#tarea-simular-un-cambio-de-cpa-objetivo-o-presupuesto) |
 | Dar de alta un cliente nuevo en ROAS Analysis e importar su Excel de objetivos | [ROAS Analysis · Configurar un cliente](05-roas-analysis/configurar-cliente.md) |
 | Saber si un cliente va en objetivo de ROAS por tipo, mercado y campaña | [ROAS Analysis · Leer el análisis](05-roas-analysis/leer-el-analisis.md) |
